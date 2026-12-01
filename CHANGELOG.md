@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.2.1 — 2026-12-01
+- Probado con Seedance real: un plano de 5 s a 720p (texto a video) se generó, se descargó y quedó en el registro.
+- El costo de Seedance ahora se calcula con los tokens que informa BytePlus (≈ US$ 7 por millón; 5 s a 720p ≈ US$ 0,76). La estimación previa sube a US$ 0,15 por segundo.
+
 ## 0.2.0 — 2026-12-01
 - Panel web local en español (`panel.py`): avance, fichas, capítulos y costos.
 - `revisar.py` (cruce entre documentos) y `duracion.py` (estimación de segundos).

@@ -111,7 +111,7 @@ Se busca en `capitulos/EPxx/revision.md` y, si no está, en `revision/EPxx-revis
 - `Producción: seedance | kling-api | kling-mcp`: con qué se generan los videos.
 - `Modelo seedance: dreamina-seedance-2-5-flash-261115` y `Modelo kling: …`: el modelo de cada proveedor.
 - `Resolución de video: 720p`
-- `Precio seedance: 0,12` y `Precio kling: 0,10`: precios en US$ por segundo, solo para estimar. También se pueden poner en `produccion/precios.json`.
+- `Precio seedance: 0,15` y `Precio kling: 0,10`: precios en US$ por segundo, solo para estimar. También se pueden poner en `produccion/precios.json`.
 
 ## Imágenes
 
