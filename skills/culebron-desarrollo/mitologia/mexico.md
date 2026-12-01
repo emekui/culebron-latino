@@ -71,7 +71,7 @@ Lee primero `la-deuda-sobrenatural.md`.
 - Presentar a los pueblos indígenas como misteriosos, mudos o exóticos.
 - Copiar la Llorona de alguna película o serie existente: usa el patrón, no la obra.
 - Cenotes y lugares sagrados como escenario de diversión o de castigo gratuito.
-- Romance con menores: la infancia es solo prólogo del rescate.
+- Romper la regla de menores. Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 - Mostrar a la curandera como bruja malvada por defecto.
 
 ## Producción barata con IA

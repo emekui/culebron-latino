@@ -58,14 +58,15 @@ Siempre al inicio de la línea y entre corchetes.
 | `[VOZ EN OFF]` | Voz que no sale de la boca en escena: pensamiento, narración, recuerdo | `[VOZ EN OFF] ROSA: Esa noche aprendí a no firmar nada.` |
 | `[FUERA DE CUADRO]` | Personaje presente pero que no se ve | `[FUERA DE CUADRO] TOMÁS: ¿Rosa? ¿Estás ahí?` |
 | `[SONIDO]` | Sonido que cuenta algo | `[SONIDO] Vibra un celular sobre la mesa.` |
-| `[TEXTO EN PANTALLA]` | Texto que el público tiene que leer | `[TEXTO EN PANTALLA] Mensaje: «Ya sé lo que hiciste.»` |
+| `[TEXTO EN PANTALLA]` | Letrero o mensaje que existe dentro de la historia y el público tiene que leer (si la serie lo permite) | `[TEXTO EN PANTALLA] Mensaje: «Ya sé lo que hiciste.»` |
 | `[CONTINUIDAD]` | Cambio de estado ya mostrado que la etapa visual no debe perder | `[CONTINUIDAD] Rosa ahora tiene el sobre; Tomás, la mano vendada.` |
-| `[TRANSICIÓN]` | Paso de tiempo o salto especial | `[TRANSICIÓN] Corte seco a negro.` |
+| `[TRANSICIÓN]` | Paso de tiempo o salto especial, contado con imagen | `[TRANSICIÓN] Corte por la mano: la del niño, la del adulto, en el mismo lugar del cuadro.` |
 
 Reglas de las marcas:
 
 - `[CONTINUIDAD]` solo anota algo que ya ocurrió en escena. No sirve para afirmar que algo «nunca pasó» fuera de cuadro.
-- `[TEXTO EN PANTALLA]` lleva el texto exacto entre comillas latinas «» y en pocas palabras.
+- `[TEXTO EN PANTALLA]` lleva el texto exacto entre comillas latinas «» y en pocas palabras. Solo para un letrero o un mensaje que existe en la historia; nunca para «años después» ni para un rótulo de lugar.
+- Un salto de tiempo se marca con `[TRANSICIÓN]` y se cuenta con un corte por objeto o mano, una voz en off o un cambio de luz o de vestuario (ver «Saltos de tiempo» en `SKILL.md`).
 - Un `[SONIDO]` por golpe importante; no llenes el guion de ambiente.
 
 ## 7. Notas del autor

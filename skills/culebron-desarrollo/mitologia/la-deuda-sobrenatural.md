@@ -4,10 +4,11 @@ En el short-drama chino hay un motor que se repite: alguien común le hace un bi
 
 Úsalo junto a `mecanica/la-mecanica-china.md` (subidón, cachetada, el que se hace el humilde) y a una tarjeta regional de esta carpeta.
 
-## Regla 0: la infancia es solo prólogo
+## Regla 0: menores solo en el prólogo
 
+- Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 - El rescate puede ocurrir en la niñez: es la imagen fundadora, dura un capítulo o un flashback de 10 a 20 segundos.
-- Después hay **salto de tiempo**. Todo romance, compromiso, matrimonio y conflicto de pareja ocurre entre adultos.
+- Después hay **salto de tiempo** (cómo se marca sin texto: ver `culebron-guion`). Compromiso y matrimonio, también solo entre adultos.
 - Nunca se pacta un matrimonio *con* un niño en pantalla. Si el pacto se hace en la infancia, se dice «cuando sea grande, si ella quiere», y la serie empieza con los dos adultos.
 
 ## Regla 1: la deuda de gratitud cruza generaciones (报恩)
@@ -129,7 +130,7 @@ El villano de estas series rara vez es el ser mítico. Es el humano que no cree 
 ## Checklist
 
 - ¿El pacto cabe en una frase y tiene una condición que se puede romper?
-- ¿La infancia es solo prólogo y todo romance es entre adultos?
+- ¿Se cumple la regla de menores? Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 - ¿Cada favor tiene un precio que el público ve?
 - ¿El villano es humano y su castigo es proporcionado?
 - ¿La revelación de identidad está repartida en al menos 3 cortes?

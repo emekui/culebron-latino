@@ -117,6 +117,10 @@ class TestVistas(ConServidor):
         self.assertIn("La llave del taller", html)
         self.assertIn("/capitulo/EP01", html)
         self.assertIn("Siguiente paso", html)
+        self.assertIn("Revisión del guion", html)
+        self.assertIn("Revisión final", html)
+        self.assertIn("30/40", html)  # revision-guion.md
+        self.assertIn("26/30", html)  # revision.md
         self.assertNotIn("http://", html.replace("http://127.0.0.1", ""))  # nada externo
         self.assertEqual(antes, self.snapshot(), "el panel no debe escribir en la serie")
 
@@ -135,6 +139,9 @@ class TestVistas(ConServidor):
         self.assertEqual(estado, 200)
         self.assertIn("P01-01", html)
         self.assertIn("Revisión automática", html)
+        self.assertIn("Revisión del guion", html)
+        self.assertIn("capitulos/EP01/revision-guion.md", html)
+        self.assertIn("Revisión final (storyboard y prompts)", html)
         self.assertIn("Tu papá me dejó esto", html)
         self.assertEqual(self.get("/capitulo/EP99")[0], 404)
         self.assertEqual(self.get("/capitulo/..%2f..")[0], 404)

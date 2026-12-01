@@ -217,23 +217,30 @@ def _marca(valor) -> str:
     return '<span class="si" title="listo">✓</span>' if valor else '<span class="no" title="falta">✗</span>'
 
 
-SIGUIENTE = (
-    ("guion", "Escribir el guion"),
-    ("storyboard", "Armar el storyboard (la lista de planos)"),
-    ("prompts", "Escribir los textos para la IA (prompts)"),
-    ("revision", "Hacer la revisión final"),
-)
-
-
 def _siguiente(cap: dict, generados: int, problemas: int) -> str:
-    for clave, texto in SIGUIENTE:
-        if not cap["archivos"][clave]:
-            return texto
+    a = cap["archivos"]
+    if not a["guion"]:
+        return "Escribir el guion"
+    if not a["storyboard"]:
+        if not a.get("revision_guion"):
+            return "Revisar el guion"
+        return "Armar el storyboard (la lista de planos)"
+    if not a["prompts"]:
+        return "Escribir los textos para la IA (prompts)"
+    if not a["revision"]:
+        return "Hacer la revisión final (storyboard y prompts)"
     if problemas:
         return "Corregir %d %s antes de generar" % (problemas, "problema" if problemas == 1 else "problemas")
     if cap["planos"] and generados >= cap["planos"]:
         return "Listo: todos los planos generados"
     return "Generar imágenes y videos"
+
+
+def _revision_celda(rev) -> str:
+    if not rev:
+        return _marca(False)
+    texto = " · ".join(x for x in (rev.get("puntaje"), rev.get("veredicto")) if x)
+    return '%s <span class="sub">%s</span>' % (_marca(True), e(texto)) if texto else _marca(True)
 
 
 def _duracion(cap: dict, obj: dict) -> str:
@@ -291,15 +298,17 @@ class Panel:
             nombre = cap["titulo"] or cap["id"]
             filas.append(
                 '<tr><td><a href="/capitulo/%s?t=%s">%s</a></td><td class="c">%s</td><td class="c">%s</td>'
-                '<td class="c">%s</td><td class="c">%s</td><td class="c">%s</td><td>%s</td><td>%s</td></tr>' % (
+                '<td class="c">%s</td><td class="c">%s</td><td class="c">%s</td><td class="c">%s</td>'
+                '<td>%s</td><td>%s</td></tr>' % (
                     quote(cap["id"]), self._t(), e(nombre), _marca(cap["archivos"]["guion"]),
-                    _marca(cap["archivos"]["revision"]), _marca(cap["archivos"]["storyboard"]),
-                    _marca(cap["archivos"]["prompts"]), generado, _duracion(cap, obj),
-                    e(_siguiente(cap, gen, problemas))))
+                    _revision_celda(cap.get("revision_guion")), _marca(cap["archivos"]["storyboard"]),
+                    _marca(cap["archivos"]["prompts"]), _revision_celda(cap.get("revision")), generado,
+                    _duracion(cap, obj), e(_siguiente(cap, gen, problemas))))
         if filas:
-            tabla = ('<div class="tabla"><table><thead><tr><th>Capítulo</th><th>Guion</th><th>Revisión</th>'
-                     '<th>Storyboard</th><th>Prompts</th><th>Generado</th><th>Duración estimada</th>'
-                     '<th>Siguiente paso</th></tr></thead><tbody>%s</tbody></table></div>') % "".join(filas)
+            tabla = ('<div class="tabla"><table><thead><tr><th>Capítulo</th><th>Guion</th>'
+                     '<th>Revisión del guion</th><th>Storyboard</th><th>Prompts</th><th>Revisión final</th>'
+                     '<th>Generado</th><th>Duración estimada</th><th>Siguiente paso</th></tr></thead>'
+                     '<tbody>%s</tbody></table></div>') % "".join(filas)
         else:
             tabla = '<p class="tarjeta">Todavía no hay capítulos. Se guardan en <code>capitulos/EP01/</code>.</p>'
         base = "".join("<li>%s %s</li>" % (_marca(est["archivos"][k]), e(n)) for k, n in (
@@ -363,6 +372,21 @@ class Panel:
             partes.append('<p class="sub">Duración estimada: %s s (buscada: %s a %s s) · %d escenas</p>' % (
                 e(cl.formato_num(d["segundos"])), e(cl.formato_num(d["minimo"])), e(cl.formato_num(d["maximo"])),
                 len(guion["escenas"])))
+
+        # revisiones escritas (culebron-revision)
+        partes.append("<h2>Revisiones</h2>")
+        filas_rev = []
+        for tipo, nombre in (("revision_guion", "Revisión del guion"),
+                             ("revision", "Revisión final (storyboard y prompts)")):
+            ruta = cl.ruta_revision(self.raiz, cap, tipo)
+            if ruta:
+                r = cl.leer_revision(ruta)
+                filas_rev.append("<dt>%s</dt><dd>%s · %s <span class=\"sub\">(%s)</span></dd>" % (
+                    e(nombre), e(r["puntaje"] or "sin puntaje"), e(r["veredicto"] or "sin veredicto"),
+                    e(os.path.relpath(ruta, self.raiz))))
+            else:
+                filas_rev.append('<dt>%s</dt><dd class="no">Falta</dd>' % e(nombre))
+        partes.append('<div class="tarjeta"><dl>%s</dl></div>' % "".join(filas_rev))
 
         # revisión automática
         hallazgos = rv.revisar(self.raiz, cap)

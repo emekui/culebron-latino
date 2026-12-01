@@ -2,6 +2,7 @@
 """Genera los videos de un capítulo con Seedance (BytePlus) o la API de Kling, con plan y confirmación.
 
     produccion.py plan <serie> --capitulo EP01 [--planos P01-03,P01-04] [--proveedor seedance|kling-api|kling-mcp]
+                       [--sin-guardar]
     produccion.py ejecutar <serie> --plan <hash> --confirmo <hash> [--reintentar]
     produccion.py estado <serie>
     produccion.py registrar <serie> --capitulo EP01 --plano P01-03 --estado ok ...   (para kling-mcp)
@@ -30,7 +31,7 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culebron_lib as cl  # noqa: E402
 
-PROVEEDORES = ("seedance", "kling-api", "kling-mcp")
+PROVEEDORES = cl.PROVEEDORES  # ("seedance", "kling-api", "kling-mcp")
 # Dólares por segundo de video cobrado. Valores conservadores (por arriba) para no quedarse corto;
 # el precio real lo fija cada proveedor y cambia seguido.
 # Seedance cobra por tokens: medido el 1-dic-2026, 5 s a 720p = 108.900 tokens ≈ US$ 0,76 (≈ US$ 7 por millón).
@@ -38,8 +39,10 @@ SEEDANCE_USD_POR_MILLON_TOKENS = 7.0
 PRECIOS_POR_DEFECTO = {"seedance": 0.15, "kling-api": 0.10, "kling-mcp": 0.10}
 MODELOS_POR_DEFECTO = {"seedance": "dreamina-seedance-2-5-flash-261115",  # VERIFICAR: ID vigente en ModelArk
                        "kling-api": "kling-2.6", "kling-mcp": "kling-2.6"}
-# Duración que acepta cada proveedor (s). Kling: 5 o 10. Seedance: entero en rango. VERIFICAR rango Seedance.
-DURACIONES = {"seedance": (3, 12), "kling-api": (5, 10), "kling-mcp": (5, 10)}
+# Duración que acepta y cobra cada proveedor (s). Kling: 5 o 10. Seedance: entero entre 3 y 12;
+# un plano más corto se cobra igual como 3 s (mínimo por video). VERIFICAR rango Seedance.
+SEEDANCE_MINIMO_S = 3
+DURACIONES = {"seedance": (SEEDANCE_MINIMO_S, 12), "kling-api": (5, 10), "kling-mcp": (5, 10)}
 
 # Lista blanca fija: no se acepta ninguna base por variable de entorno.
 BASES_API = {"seedance": "https://ark.ap-southeast.bytepluses.com/api/v3",
@@ -53,7 +56,7 @@ LATIDO = 30            # segundos entre avisos de «sigue en proceso»
 MAX_DESCARGA = 500 * 1024 * 1024
 EXT_IMAGEN = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 RE_HASH = re.compile(r"^[0-9a-f]{10}$")
-RE_MODELO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+RE_MODELO = cl.RE_MODELO
 
 _reloj = time.monotonic   # reemplazables en pruebas
 _dormir = time.sleep
@@ -373,9 +376,11 @@ def _buscar_imagen(raiz, carpetas, nombre):
 
 def configuracion(raiz, serie, proveedor):
     precio, fuente = PRECIOS_POR_DEFECTO[proveedor], "valor por defecto conservador"
-    clave = "precio_" + proveedor.replace("-", "_")
-    if isinstance(serie.get(clave), str) and cl.numero(serie[clave]) is not None:
-        precio, fuente = cl.numero(serie[clave]), "serie.md"
+    familia = "seedance" if proveedor == "seedance" else "kling"
+    for clave in ("precio_" + proveedor.replace("-", "_"), "precio_" + familia):
+        if isinstance(serie.get(clave), str) and cl.numero(serie[clave]) is not None:
+            precio, fuente = cl.numero(serie[clave]), "serie.md"
+            break
     ruta = os.path.join(raiz, "produccion", "precios.json")
     if os.path.isfile(ruta):
         try:
@@ -386,7 +391,6 @@ def configuracion(raiz, serie, proveedor):
                 precio, fuente = float(v), "produccion/precios.json"
         except (ValueError, OSError, AttributeError):
             pass
-    familia = "seedance" if proveedor == "seedance" else "kling"
     modelo = serie.get("modelo_" + familia) or serie.get("modelo_" + proveedor.replace("-", "_")) \
         or MODELOS_POR_DEFECTO[proveedor]
     if not isinstance(modelo, str) or not RE_MODELO.match(modelo.strip()):
@@ -404,15 +408,24 @@ def _duracion_cobrada(proveedor, segundos):
     return mn if segundos <= mn else mx
 
 
-def construir_plan(raiz, capitulo, planos, proveedor):
-    if proveedor not in PROVEEDORES:
+def proveedor_por_defecto(serie):
+    elegido = cl.normalizar(str(serie.get("produccion") or ""))
+    return elegido if elegido in PROVEEDORES else "seedance"
+
+
+def construir_plan(raiz, capitulo, planos, proveedor=None):
+    """Arma la cola. El proveedor de cada plano sale, en este orden, de: «--proveedor» (fuerza todo
+    el plan), «- Proveedor:» del bloque en prompts.md, «Producción:» de serie.md y, si no hay nada,
+    seedance. Los planos sin cuadro inicial se listan y se cotizan igual, marcados con falta_cuadro."""
+    if proveedor is not None and proveedor not in PROVEEDORES:
         raise ErrorUso("Proveedor desconocido: %s (usa seedance, kling-api o kling-mcp)." % proveedor)
     cap = _capitulo(capitulo)
     ruta = os.path.join(raiz, "capitulos", cap, "prompts.md")
     if not os.path.isfile(ruta):
         raise ErrorUso("No existe %s." % os.path.relpath(ruta, raiz))
     serie = cl.cargar_serie(raiz)
-    conf = configuracion(raiz, serie, proveedor)
+    defecto = proveedor_por_defecto(serie)
+    confs = {}
     bloques = cl.leer_prompts(ruta)["bloques"]
     if planos:
         faltan = [p for p in planos if p not in {b["id"] for b in bloques}]
@@ -421,18 +434,36 @@ def construir_plan(raiz, capitulo, planos, proveedor):
         bloques = [b for b in bloques if b["id"] in planos]
     trabajos, omitidos = [], []
     for b in bloques:
+        if proveedor:
+            prov = proveedor
+        elif b["proveedor"]:
+            prov = b["proveedor"]
+            if prov not in PROVEEDORES:
+                raise ErrorUso("%s: proveedor «%s» desconocido en prompts.md (usa seedance, kling-api o kling-mcp)."
+                               % (b["id"], b["proveedor_original"]))
+        else:
+            prov = defecto
+        if prov not in confs:
+            confs[prov] = configuracion(raiz, serie, prov)
+        conf = confs[prov]
+        modelo = conf["modelo"]
+        if b["modelo"]:
+            if not RE_MODELO.match(b["modelo"]):
+                raise ErrorUso("%s: «Modelo: %s» no es un ID de modelo válido." % (b["id"], b["modelo"]))
+            modelo = b["modelo"]
         modo = cl.normalizar(b["modo"] or "")
         refs = b["referencias"]
         con_cuadro = "imagen" in modo or "image" in modo or any(cl.normalizar(r).startswith("cuadro") for r in refs)
         imagenes, notas = [], []
+        falta_cuadro = False
         if con_cuadro:
             img = _buscar_imagen(raiz, [os.path.join("produccion", cap, "cuadros"),
                                         os.path.join("capitulos", cap, "cuadros")], b["id"])
-            if not img:
-                omitidos.append({"plano": b["id"], "motivo": "falta el cuadro inicial: pon la imagen en "
-                                 "produccion/%s/cuadros/%s.png (o .jpg/.webp)" % (cap, b["id"])})
-                continue
-            imagenes.append({"rol": "first_frame", "ruta": os.path.relpath(img, raiz), "sha256": _sha(img)})
+            if img:
+                imagenes.append({"rol": "first_frame", "ruta": os.path.relpath(img, raiz), "sha256": _sha(img)})
+            else:
+                falta_cuadro = True
+                notas.append("falta el cuadro inicial: produccion/%s/cuadros/%s.png (o .jpg/.webp)" % (cap, b["id"]))
         for r in refs:
             if cl.normalizar(r).startswith("cuadro"):
                 continue
@@ -452,49 +483,80 @@ def construir_plan(raiz, capitulo, planos, proveedor):
             omitidos.append({"plano": b["id"], "motivo": "no tiene prompt de video"})
             continue
         dur = b["duracion"] or 5.0
-        cobrada = _duracion_cobrada(proveedor, dur)
-        trabajos.append({"plano": b["id"], "modo": "imagen a video" if con_cuadro else "texto a video",
-                         "prompt": prompt, "imagenes": imagenes, "duracion_plano": dur, "duracion_cobrada": cobrada,
-                         "modelo": conf["modelo"], "resolucion": conf["resolucion"], "ratio": conf["ratio"],
-                         "costo_estimado": round(cobrada * conf["precio"], 4), "notas": notas})
-    nucleo = {"capitulo": cap, "proveedor": proveedor, "planos_pedidos": planos, "precio_usd_s": conf["precio"],
-              "trabajos": trabajos}
+        cobrada = _duracion_cobrada(prov, dur)
+        if cobrada > dur + 0.05:
+            notas.append("se genera de %d s y se recorta en edición" % cobrada)
+        trabajos.append({"plano": b["id"], "proveedor": prov, "modo": "imagen a video" if con_cuadro else "texto a video",
+                         "prompt": prompt, "imagenes": imagenes, "falta_cuadro": falta_cuadro,
+                         "duracion_plano": dur, "duracion_cobrada": cobrada,
+                         "modelo": modelo, "resolucion": conf["resolucion"], "ratio": conf["ratio"],
+                         "precio_usd_s": conf["precio"], "costo_estimado": round(cobrada * conf["precio"], 4),
+                         "notas": notas})
+    nucleo = {"capitulo": cap, "proveedor_forzado": proveedor, "planos_pedidos": planos, "trabajos": trabajos}
     h = hashlib.sha256(json.dumps(nucleo, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]
-    return dict(nucleo, hash=h, titulo=serie.get("titulo"), fuente_precio=conf["fuente_precio"],
-                modelo=conf["modelo"], omitidos=omitidos,
+    usados = sorted({t["proveedor"] for t in trabajos}, key=PROVEEDORES.index)
+    return dict(nucleo, hash=h, titulo=serie.get("titulo"), omitidos=omitidos,
+                proveedores={p: {"modelo": confs[p]["modelo"], "precio_usd_s": confs[p]["precio"],
+                                 "fuente_precio": confs[p]["fuente_precio"], "resolucion": confs[p]["resolucion"]}
+                             for p in usados},
+                faltan_cuadros=[t["plano"] for t in trabajos if t["falta_cuadro"]],
                 total_estimado=round(sum(t["costo_estimado"] for t in trabajos), 2))
 
 
+def _videos(n):
+    return "%d %s" % (n, "video" if n == 1 else "videos")
+
+
 def cmd_plan(a):
-    proveedor = a.proveedor
-    if not proveedor:
-        elegido = cl.normalizar(str(cl.cargar_serie(a.serie).get("produccion") or ""))
-        proveedor = elegido if elegido in PROVEEDORES else "seedance"
-    plan = construir_plan(a.serie, a.capitulo, _planos(a.planos), proveedor)
+    plan = construir_plan(a.serie, a.capitulo, _planos(a.planos), a.proveedor)
     decir("Plan de producción · %s · %s" % (plan["titulo"] or "serie", plan["capitulo"]))
-    decir("Proveedor: %s · modelo %s · %s" % (proveedor, plan["modelo"],
-                                              plan["trabajos"][0]["resolucion"] if plan["trabajos"] else "-"))
-    for t in plan["trabajos"]:
-        decir("  %s  %-15s %4.1f s → se cobran %d s  %s%s" % (
-            t["plano"], t["modo"], t["duracion_plano"], t["duracion_cobrada"], usd(t["costo_estimado"]),
-            ("  (" + "; ".join(t["notas"]) + ")") if t["notas"] else ""))
+    for prov, info in plan["proveedores"].items():
+        grupo = [t for t in plan["trabajos"] if t["proveedor"] == prov]
+        decir("Proveedor: %s · modelo %s · %s · %s por segundo (%s)" % (
+            prov, info["modelo"], info["resolucion"], usd(info["precio_usd_s"]), info["fuente_precio"]))
+        for t in grupo:
+            decir("  %s  %-15s %4.1f s → se cobran %d s  %s%s%s" % (
+                t["plano"], t["modo"], t["duracion_plano"], t["duracion_cobrada"], usd(t["costo_estimado"]),
+                "  [FALTA EL CUADRO INICIAL]" if t["falta_cuadro"] else "",
+                ("  (" + "; ".join(n for n in t["notas"] if not n.startswith("falta el cuadro")) + ")")
+                if any(not n.startswith("falta el cuadro") for n in t["notas"]) else ""))
+        decir("  Subtotal %s: %s (%s, %d s cobrados)" % (
+            prov, usd(sum(t["costo_estimado"] for t in grupo)), _videos(len(grupo)),
+            sum(t["duracion_cobrada"] for t in grupo)))
     for o in plan["omitidos"]:
         decir("  %s  OMITIDO: %s" % (o["plano"], o["motivo"]))
     if not plan["trabajos"]:
         decir("No hay nada que generar.")
         return 1
-    decir("Total estimado: %s (%d videos, %d s cobrados)." % (
-        usd(plan["total_estimado"]), len(plan["trabajos"]), sum(t["duracion_cobrada"] for t in plan["trabajos"])))
-    decir("Es una ESTIMACIÓN con %s por segundo (%s). El cobro real lo fija el proveedor; ajusta el precio "
-          "en serie.md («Precio %s: 0,10») o en produccion/precios.json." % (usd(plan["precio_usd_s"]),
-                                                                            plan["fuente_precio"], proveedor))
+    decir("Total estimado: %s (%s, %d s cobrados)." % (
+        usd(plan["total_estimado"]), _videos(len(plan["trabajos"])),
+        sum(t["duracion_cobrada"] for t in plan["trabajos"])))
+    cobrados = sum(t["duracion_cobrada"] for t in plan["trabajos"])
+    utiles = sum(t["duracion_plano"] for t in plan["trabajos"])
+    decir("Segundos cobrados vs. segundos útiles: %d s cobrados, %s s útiles (%s s se pierden por los mínimos "
+          "de cada proveedor; ver «Reglas de ahorro» en culebron-prompts/referencias/modelos.md)." % (
+              cobrados, cl.formato_num(utiles), cl.formato_num(max(0.0, cobrados - utiles))))
+    decir("Es una ESTIMACIÓN: el cobro real lo fija el proveedor. Seedance cobra mínimo %d s por video. "
+          "Ajusta los precios en serie.md («Precio seedance: 0,15») o en produccion/precios.json." % SEEDANCE_MINIMO_S)
+    if plan["faltan_cuadros"]:
+        decir("Aviso: falta el cuadro inicial de %d %s (%s). Ponlos en produccion/%s/cuadros/<plano>.png; "
+              "mientras falten, «ejecutar» no genera nada." % (
+                  len(plan["faltan_cuadros"]), "plano" if len(plan["faltan_cuadros"]) == 1 else "planos",
+                  ", ".join(plan["faltan_cuadros"]), plan["capitulo"]))
+    if a.sin_guardar:
+        decir("No se guardó nada (--sin-guardar).")
+        return 0
     os.makedirs(os.path.join(a.serie, "produccion"), exist_ok=True)
     ruta = os.path.join(a.serie, "produccion", "plan-%s.json" % plan["hash"])
     with open(ruta, "w", encoding="utf-8") as f:
         json.dump(plan, f, ensure_ascii=False, indent=2)
     decir("Plan guardado en produccion/plan-%s.json" % plan["hash"])
-    if proveedor == "kling-mcp":
-        decir("Kling por MCP: Claude genera con el conector siguiendo culebron-prompts/referencias/kling-mcp.md.")
+    if "kling-mcp" in plan["proveedores"]:
+        decir("Kling por MCP: Claude genera esos planos con el conector siguiendo "
+              "culebron-prompts/referencias/kling-mcp.md.")
+    if plan["faltan_cuadros"]:
+        decir("Cuando estén los cuadros, vuelve a correr «plan» para obtener la frase de confirmación.")
+        return 0
     decir("Para generar, escribe exactamente:  CONFIRMO %s" % plan["hash"])
     return 0
 
@@ -574,12 +636,29 @@ def cmd_ejecutar(a):
         raise ErrorUso("No existe produccion/plan-%s.json; corre «plan» primero." % a.plan)
     with open(ruta, encoding="utf-8") as f:
         plan = json.load(f)
-    actual = construir_plan(a.serie, plan["capitulo"], plan.get("planos_pedidos") or [], plan["proveedor"])
+    actual = construir_plan(a.serie, plan["capitulo"], plan.get("planos_pedidos") or [],
+                            plan.get("proveedor_forzado"))
     if actual["hash"] != a.plan:
-        decir("El plan cambió desde que se confirmó (prompts, imágenes, precio o modelo): ahora sería %s. "
+        decir("El plan cambió desde que se confirmó (prompts, imágenes, proveedor, precio o modelo): ahora sería %s. "
               "No se ejecuta nada; vuelve a correr «plan» y confirma de nuevo." % actual["hash"])
         return 1
-    prov = crear_proveedor(plan["proveedor"])
+    if actual["faltan_cuadros"]:
+        decir("Falta el cuadro inicial de: %s. No se genera nada; pon las imágenes en produccion/%s/cuadros/ "
+              "y vuelve a correr «plan»." % (", ".join(actual["faltan_cuadros"]), plan["capitulo"]))
+        return 1
+    por_api = [t for t in plan["trabajos"] if t["proveedor"] != "kling-mcp"]
+    por_mcp = [t["plano"] for t in plan["trabajos"] if t["proveedor"] == "kling-mcp"]
+    if por_mcp:
+        decir("Estos planos van por kling-mcp y no los envía este script: %s (los genera Claude con el conector; "
+              "ver culebron-prompts/referencias/kling-mcp.md)." % ", ".join(por_mcp))
+    if not por_api:
+        decir("No hay planos para enviar por API en este plan.")
+        return 1
+    # se crean antes de enviar nada: si falta una llave, no se gasta en ningún proveedor
+    provs = {}
+    for t in por_api:
+        if t["proveedor"] not in provs:
+            provs[t["proveedor"]] = crear_proveedor(t["proveedor"])
     cap, base_prod = plan["capitulo"], os.path.join(a.serie, "produccion")
     previos = {}
     for r in leer_registro(a.serie):
@@ -600,8 +679,9 @@ def cmd_ejecutar(a):
               "--reintentar para seguir." % cobro[0].get("motivo"))
         return 1
     problemas = 0
-    for t in plan["trabajos"]:
+    for t in por_api:
         plano = t["plano"]
+        prov = provs[t["proveedor"]]
         base = {"capitulo": cap, "plano": plano, "proveedor": prov.nombre, "modelo": t["modelo"], "plan": a.plan}
         prev = previos.get(plano)
         if prev and prev.get("estado") in ("ok", "rechazado"):
@@ -716,7 +796,10 @@ def main(argv=None) -> int:
     s.add_argument("serie")
     s.add_argument("--capitulo", required=True)
     s.add_argument("--planos")
-    s.add_argument("--proveedor", choices=PROVEEDORES)
+    s.add_argument("--proveedor", choices=PROVEEDORES,
+                   help="fuerza este proveedor en todos los planos (si no, manda «Proveedor:» de prompts.md)")
+    s.add_argument("--sin-guardar", action="store_true", dest="sin_guardar",
+                   help="solo muestra la lista y el costo; no escribe nada en la serie")
     s = sub.add_parser("ejecutar", help="genera un plan confirmado")
     s.add_argument("serie")
     s.add_argument("--plan", required=True)

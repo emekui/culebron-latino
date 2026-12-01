@@ -21,6 +21,7 @@ El público mira en el celular, con el pulgar listo para pasar. Cada plano tiene
 | Movimiento | fijo, se acerca lento, se aleja lento, sigue al personaje, paneo, acercamiento brusco |
 | Acción con fin | quién hace qué, y en qué posición queda |
 | Luz | de dónde viene y qué mitad de la cara ilumina |
+| Personajes / En cuadro | quién está con la cara (`Personajes: Valentina`) o solo con una parte del cuerpo (`En cuadro: manos de Valentina`) |
 | Continuidad | fichas en cuadro (personaje, vestuario, lugar, objeto) y cambios de estado |
 | Sonido | diálogo, voz en off, efecto clave, silencio |
 
@@ -92,6 +93,26 @@ Quién tiene el objeto, cuánto se ve antes de revelarlo, quién lo lee primero 
 - El **cuadro final** solo se pide cuando el cierre debe quedar exacto y la cámara es la misma. Si cambia el ángulo, son dos planos.
 - Mismo ángulo, gesto distinto: el cuadro inicial del plano siguiente se edita desde el aprobado del anterior (ver `continuidad.md`).
 
-## 8. Cierre del storyboard
+## 8. Saltos de tiempo
 
-Al final de `storyboard.md`, bajo `## Resumen del capítulo`: duración total contra objetivo, planos con duración por definir, fichas que faltan en `diseno-visual.md` y dudas para el autor. Si el capítulo se pasa de tiempo, se recortan escenas repetidas en el guion, no un segundo a cada plano.
+Un «años después» se filma, no se escribe. Sin rótulos incrustados:
+
+- **Corte por objeto o mano:** el último plano antes del salto y el primero después muestran el mismo objeto o la misma mano en el mismo lugar del cuadro, con la misma luz. Ejemplo: la mano vacía del niño en el barro → la mano adulta en la tabla, en el mismo punto del encuadre.
+- **Voz en off** que fija el tiempo sin explicarlo.
+- **Cambio de luz o de vestuario:** la misma casa con otra luz, la ropa de otra época, el objeto gastado.
+- `[TEXTO EN PANTALLA]` solo para un letrero o un mensaje que existe dentro de la historia, si la serie lo permite. Nunca un rótulo de tiempo.
+- Prueba los dos planos del salto juntos antes de producir el resto.
+
+## 9. Planos cortos y reglas de ahorro
+
+Los proveedores cobran un mínimo por video: Seedance 3 s, Kling 5 s. Un plano de 1,5 s cuesta lo mismo que uno de 3 s. `produccion.py plan` muestra «segundos cobrados vs. segundos útiles» para ver cuánto se pierde.
+
+1. **Menos planos y más largos.** Tomas de 4 a 6 s con el movimiento de cámara dentro (se acerca lento, sigue al personaje), en vez de muchos planos de 2 s.
+2. **Agrupa los planos muy cortos de un mismo cuadro.** Si dos reacciones usan el mismo encuadre, la misma luz y el mismo personaje, se generan en una sola toma y se cortan en la edición. Si no comparten cuadro, se genera el mínimo (3 s) y se recorta en la edición.
+3. **Borradores en 480p.** Se prueba en baja resolución; solo lo aprobado pasa a 720p.
+4. **Reutiliza los planos de ambiente entre capítulos.** El canal con neblina, la fachada, el pasillo: se generan una vez y vuelven cada vez que hacen falta. Márcalos en el storyboard como «reutilizado de P01-xx».
+5. **Fotos con movimiento** para paisaje, objetos y transiciones: una imagen fija con zoom o paneo hecho en la edición, sin generar video.
+
+## 10. Resumen del capítulo
+
+Al final de `storyboard.md`, siempre bajo `## Resumen del capítulo`: duración total contra objetivo, planos con duración por definir, planos cortos agrupados o para recortar, planos reutilizados, fichas que faltan en `diseno-visual.md` y dudas para el autor. Si el capítulo se pasa de tiempo, se recortan escenas repetidas en el guion, no un segundo a cada plano.

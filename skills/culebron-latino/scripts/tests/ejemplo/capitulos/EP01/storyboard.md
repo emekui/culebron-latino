@@ -55,6 +55,7 @@
 - Continuidad: Objeto llave de la bodega.
 - Sonido: silencio; corte seco a negro.
 
-## Cierre
-- Total: 17 s.
+## Resumen del capítulo
+- Duración total: 17 s.
 - Fichas nuevas: ninguna.
+- Dudas para el autor: ninguna.

@@ -11,7 +11,7 @@
 ## Reglas para aportar
 - **Nada copiado**: ni personajes, títulos, diálogos ni tramas de telenovelas, series o novelas existentes. Describe patrones, no obras.
 - **Sin personas reales**: ningún personaje puede basarse en una persona real identificable.
-- **Solo adultos** en romance, violencia y conflicto.
+- **Menores:** un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 - **Sin garabatos** en los ejemplos. El drama vive de la tensión, no del insulto.
 - **Práctico**: listas, ejemplos cortos y plantillas. Si no le sirve a alguien que está escribiendo un capítulo hoy, sobra.
 - Escribe en español. Si un término viene del chino o del inglés, explícalo la primera vez.

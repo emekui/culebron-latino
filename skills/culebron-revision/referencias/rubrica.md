@@ -1,6 +1,8 @@
 # Pauta de puntaje
 
-Ocho criterios de 0 a 5, total 40. Cada puntaje se justifica con una cita o una referencia a la escena. Si no hay evidencia, no se puede puntuar alto ni bajo: se marca «sin ver».
+Dos pautas: la de la **revisión del guion** (`revision-guion.md`), que sigue, y la de la **revisión final** de storyboard y prompts (`revision.md`), más abajo.
+
+Revisión del guion: ocho criterios de 0 a 5, total 40. Cada puntaje se justifica con una cita o una referencia a la escena. Si no hay evidencia, no se puede puntuar alto ni bajo: se marca «sin ver».
 
 Al final, los **riesgos** se revisan aparte: no suman puntos, pero cualquiera de ellos es bloqueante.
 
@@ -79,6 +81,25 @@ Señales de alerta: manos que manipulan objetos pequeños durante mucho rato, m�
 - **1:** marcas mal usadas, nombres de personajes que cambian, duración muy fuera de rango.
 - **0:** el documento no se puede pasar a producción sin reordenarlo entero.
 
+## Revisión final: storyboard y prompts
+
+Seis criterios de 0 a 5, total 30. Se revisa contra el guion aprobado y `diseno-visual.md`, plano por plano.
+
+| Puntaje total | Lectura |
+|---|---|
+| 26–30 | Listo para producir |
+| 20–25 | Funciona, con ajustes puntuales |
+| 0–19 | Volver al storyboard antes de gastar |
+
+1. **Fidelidad al guion.** 5: todas las escenas tienen planos; diálogos textuales; nada inventado ni cambiado. 1: faltan escenas o se cambian líneas.
+2. **Continuidad de personajes y vestuario.** 5: cada persona en cuadro cita su ficha y su frase literal; los planos de solo manos llevan `En cuadro: manos de …`, la frase de manos y la del vestuario; los estados (heridas, ropa) cuadran. 1: caras o ropa que cambian entre planos.
+3. **Continuidad de lugar, luz y objetos.** 5: la luz de una escena viene siempre del mismo lado; objetos en el estado correcto; miradas que encajan; saltos de tiempo contados con imagen (objeto, mano, voz en off, luz o vestuario), sin rótulo. 1: objetos que aparecen y desaparecen.
+4. **Prompts listos para copiar.** 5: cuadro inicial solo con el comienzo; una acción con fin y un movimiento por plano; `No subtitles`; sin rutas ni notas en el texto a copiar. 1: prompts que piden dos acciones o muestran el final en el cuadro inicial.
+5. **Factibilidad con IA.** 5: nada que los modelos suelan romper, o está simplificado. 3: dos o tres planos de riesgo (animales que actúan, manos con objetos chicos, lluvia, texto legible) con plan B. 1: el capítulo depende de planos que casi seguro fallan.
+6. **Producción y costo.** 5: cada plano dice su proveedor (caras realistas por Kling, sin cara por Seedance); planos cortos agrupados o marcados para recortar; segundos cobrados cerca de los útiles; reglas de ahorro aplicadas (borradores en 480p, planos de ambiente reutilizados, fotos con movimiento). 1: sin proveedor por plano o con el doble de segundos cobrados que útiles sin explicación.
+
+Los riesgos de la tabla siguiente se revisan también en el storyboard y los prompts: un menor en cuadro fuera de su regla, una cara copiada como referencia, una marca en la ropa o un rótulo incrustado son bloqueantes.
+
 ## Riesgos (siempre bloqueantes)
 
 No suman puntaje. Si aparece uno, el veredicto es CORREGIR.
@@ -86,19 +107,20 @@ No suman puntaje. Si aparece uno, el veredicto es CORREGIR.
 | Riesgo | Qué buscar | Qué pedir |
 |---|---|---|
 | Personas reales | Nombres, cargos, apodos o rasgos que identifican a alguien real (políticos, artistas, deportistas, vecinos con nombre y apellido) | Cambiar por un personaje ficticio sin parecido |
-| Menores | Menores en escenas románticas, sexuales o de violencia física; edad ambigua en una escena de romance | Subir la edad explícitamente a adulto o sacar al menor de la escena |
+| Menores | Un menor en romance o con contenido sexual, con violencia gráfica contra él o desprotegido; un menor fuera de un prólogo de infancia (rescate, juego, aventura); edad ambigua en una escena de romance o de conflicto de pareja. La regla: un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos. | Subir la edad explícitamente a adulto, proteger al menor o sacarlo de la escena |
 | Marcas | Marcas de productos, empresas, apps, bancos, equipos o medios con nombre | Nombre genérico («la app del banco», «el celular») |
 | Copia de obras | Títulos, personajes, frases célebres o tramas reconocibles de novelas, series, películas o libros | Reemplazar por elementos propios; conservar solo el arquetipo |
 | Discriminación | Burla por clase, origen, cuerpo, orientación o discapacidad como chiste central | Reorientar el humor hacia la situación o el poder |
 | Lenguaje | Garabatos o insultos explícitos | Cortar antes de la palabra o cambiar por ingenio |
+| Texto incrustado | Subtítulos o rótulos de tiempo dentro del video («Veinticinco años después») | Contar el salto con imagen; texto solo si existe en la historia |
 
 ## Cómo escribir el resultado
 
 ```markdown
 | Criterio | Puntaje | Evidencia |
 |---|---|---|
-| Gancho 0–2 s | 4 | E01 abre con «[SONIDO] Un vaso se rompe»; el conflicto se nombra en la tercera línea |
-| Subidón | 3 | La cesión se revela en E01, pero se explica en vez de mostrarse |
+| Gancho 0–2 s | 4 | EP01-E01 abre con «[SONIDO] Un vaso se rompe»; el conflicto se nombra en la tercera línea |
+| Subidón | 3 | La cesión se revela en EP01-E01, pero se explica en vez de mostrarse |
 | ... | | |
 | **Total** | **29/40** | |
 ```

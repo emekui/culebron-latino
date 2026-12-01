@@ -1,0 +1,27 @@
+# La deuda del arrayán
+
+- Formato: vertical 9:16, microdrama realista generado con IA
+- País: Chile
+- Ciudad: Caleta Los Arrayanes, pueblo inventado de la costa este de la Isla Grande de Chiloé
+- Época: actual, con un prólogo veinticinco años antes
+- Tono: culebrón con toque fantástico; humillación, calma y revancha; romance lento entre adultos
+- Temporada: 10 capítulos
+- Duración del capítulo: 60 a 90 s
+- Velocidad de habla: 2,5 palabras/s
+- Segundos por acción: 2
+- Idioma: español de Chile, habla del sur y de Chiloé, pausada, de usted con los mayores
+- Modelo de video: Seedance (BytePlus), formato genérico en los prompts
+- Producción: seedance
+- Modelo seedance: dreamina-seedance-2-5-flash-261115
+- Resolución de video: 720p
+- Precio seedance: 0,15
+- Precio kling: 0,10
+- Reglas propias:
+  - Sin personas reales, sin marcas y sin garabatos. Envases, motores, ropa y letreros lisos.
+  - Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos. El niño del prólogo corta un lazo y se va.
+  - Los seres sagrados mapuche-huilliche no son personajes. El ser central es inventado: el Señor del Arrayanal.
+  - La Pincoya y el Caleuche solo aparecen como folclore de fondo (un relato, unas luces en la neblina), nunca negocian ni hablan.
+  - El rechazo de Aurora no se castiga: lo que se cobra es la humillación pública.
+  - El zorro es un zorro chilote común: sin sangre, sin heridas visibles; el lazo solo lo sujeta.
+  - Sin subtítulos ni rótulos de tiempo incrustados: el salto de veinticinco años se cuenta con imagen.
+  - Seedance rechaza como imagen de entrada las caras fotorrealistas: cada plano dice su proveedor en `prompts.md` (`- Proveedor:`). Los planos con cara van por Kling (`kling-api`); los planos sin cara, por Seedance.

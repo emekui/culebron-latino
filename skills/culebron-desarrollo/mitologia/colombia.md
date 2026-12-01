@@ -68,7 +68,7 @@ Lee primero `la-deuda-sobrenatural.md`.
 - Patasola o Hombre Caimán como trama romántica o picante: son relatos de castigo.
 - Usar el conflicto armado como fondo exótico o como decorado barato.
 - Pintar al campesino como ingenuo: sabe del monte más que nadie.
-- Romance con menores: la infancia solo como prólogo del rescate.
+- Romper la regla de menores. Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 - Copiar personajes o argumentos de telenovelas existentes ambientadas en el campo o en el río.
 
 ## Producción barata con IA

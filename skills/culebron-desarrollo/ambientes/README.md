@@ -10,6 +10,7 @@ Una tarjeta por lugar. Cada una dice quién manda ahí, de qué se vive, qué co
 | Chile | `chile-norte-minero.md` | Turnos 7×7 y 14×14, la que espera, el del turno contrario, el que miente con su turno. |
 | Chile | `chile-santiago-oficina-y-barrio.md` | Barrio alto contra población, la pega, el arribista. |
 | Chile | `chile-puerto-y-caleta.md` | Pescadores, sindicato, cuota vendida y la pesquera grande. |
+| Chile | `chile-chiloe-isla.md` | Palafitos, lanchas, salmoneras y pesca, minga, ferias, Castro y Ancud, el que se fue al norte y vuelve. |
 | Colombia | `colombia-eje-cafetero.md` | Finca cafetera, recolectores, báscula, herencia, el hijo que vuelve de la ciudad. |
 | Colombia | `colombia-costa-caribe.md` | Terraza, parranda, carnaval, la casa colonial y el hotel. |
 | Colombia | `colombia-medellin-negocios.md` | El emprendedor de la ladera contra la familia de apellido. Sin narco. |
@@ -58,7 +59,7 @@ Ejemplos de cruces:
 
 - Español latinoamericano; los modismos son los del país de la tarjeta.
 - Sin garabatos ni insultos contra grupos.
-- Romance, infidelidad y violencia, solo entre adultos.
+- Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos. La infidelidad, también solo entre adultos.
 - Nada de personajes, títulos ni tramas de telenovelas o series existentes, ni personas reales: solo patrones.
 - Los oficios se tratan con respeto: el drama sale de la gente, no de burlarse de ella.
 - Sin marcas comerciales.

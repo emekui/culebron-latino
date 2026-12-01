@@ -38,6 +38,7 @@ _ALIAS_MARCAS = {
 RE_ID_ESCENA = re.compile(r"^EP(\d{2,})-E(\d{2,})$")
 RE_ID_PLANO = re.compile(r"^P(\d{2,})-(\d{2,})$")
 RE_ID_CAPITULO = re.compile(r"^EP(\d+)$", re.I)
+RE_MODELO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")   # ID de modelo de un proveedor
 
 
 # ---------------------------------------------------------------- utilidades
@@ -442,12 +443,12 @@ _CAMPOS_PLANO = {
     "tamano_del_plano": "tamano", "plano": "tamano", "angulo": "angulo", "movimiento": "movimiento",
     "camara": "movimiento", "accion": "accion", "accion_con_fin": "accion", "luz": "luz",
     "continuidad": "continuidad", "sonido": "sonido", "personajes": "personajes",
-    "personaje": "personajes", "en_cuadro": "personajes", "lugar": "lugar",
+    "personaje": "personajes", "en_cuadro": "en_cuadro", "lugar": "lugar",
 }
 _CAMPOS_PROMPT = {
     "modo": "modo", "duracion": "duracion", "audio": "audio", "modelo": "modelo",
     "referencias": "referencias", "referencia": "referencias", "negativos": "negativos",
-    "negativo": "negativos", "prompt_negativo": "negativos",
+    "negativo": "negativos", "prompt_negativo": "negativos", "proveedor": "proveedor",
 }
 _RE_ID_PLANO_LAXO = re.compile(r"^P\s*(\d+)\s*[-_.]\s*(\d+)$", re.I)
 
@@ -553,6 +554,55 @@ def _nombres(texto: str) -> list:
     return nombres
 
 
+_NINGUNO = ("", "ninguno", "ninguna", "nadie", "-", "—")
+_RE_SOLO = re.compile(r"\(\s*solo\s+([^)]*)\)", re.I)
+_RE_PARTE = re.compile(r"^(?P<parte>[a-záéíóúñü][^,;]*?)\s+(?:de\s+la|del|de)\s+(?P<nombres>.+)$")
+
+
+def _anotar_parte(partes: list, parte: str, nombre: str) -> None:
+    item = {"personaje": nombre, "parte": parte}
+    if nombre and item not in partes:
+        partes.append(item)
+
+
+def _leer_personajes(valor: str):
+    """'Elías, Aurora (solo manos)' -> (['Elías'], [{'personaje': 'Aurora', 'parte': 'manos'}])."""
+    completos, partes = [], []
+    for trozo in re.split(r",|;|\+", valor or ""):
+        trozo = trozo.strip().rstrip(".")
+        if normalizar(trozo) in _NINGUNO:
+            continue
+        m = _RE_SOLO.search(trozo)
+        if m:
+            for nombre in _nombres(trozo[:m.start()]):
+                _anotar_parte(partes, m.group(1).strip(), nombre)
+            continue
+        for nombre in _nombres(trozo):
+            if nombre not in completos:
+                completos.append(nombre)
+    return completos, partes
+
+
+def _leer_en_cuadro(valor: str):
+    """'manos de Elías, mano del niño, Aurora' -> personajes con cara y partes del cuerpo."""
+    completos, partes = [], []
+    for trozo in re.split(r",|;|\+", valor or ""):
+        trozo = trozo.strip().rstrip(".")
+        if normalizar(trozo) in _NINGUNO:
+            continue
+        m = _RE_PARTE.match(trozo)
+        if m and not _RE_SOLO.search(trozo):
+            for nombre in re.split(r"\s+y\s+|\s+e\s+", m.group("nombres")):
+                nombre = re.sub(r"^(?:el|la|los|las)\s+", "", nombre.strip(), flags=re.I)
+                _anotar_parte(partes, m.group("parte").strip(), nombre)
+            continue
+        c, p = _leer_personajes(trozo)
+        completos += [x for x in c if x not in completos]
+        for x in p:
+            _anotar_parte(partes, x["parte"], x["personaje"])
+    return completos, partes
+
+
 def leer_storyboard(ruta) -> dict:
     adv: list = []
     res = {"ruta": str(ruta), "planos": [], "advertencias": adv}
@@ -567,7 +617,7 @@ def leer_storyboard(ruta) -> dict:
                  "escena": None, "escena_original": None, "duracion": None, "tamano": c.get("tamano"),
                  "angulo": c.get("angulo"), "movimiento": c.get("movimiento"), "accion": c.get("accion"),
                  "luz": c.get("luz"), "continuidad": c.get("continuidad"), "sonido": c.get("sonido"),
-                 "personajes": [], "personajes_fuente": None, "lugar": c.get("lugar"),
+                 "personajes": [], "partes": [], "personajes_fuente": None, "lugar": c.get("lugar"),
                  "lineas_campos": b["_lineas"], "otros": b["otros"]}
         esc = c.get("escena")
         if esc:
@@ -591,9 +641,12 @@ def leer_storyboard(ruta) -> dict:
                 _adv(adv, b["_lineas"].get("duracion"), "Duración ilegible en %s: «%s»." % (b["id"], c["duracion"]))
         else:
             _adv(adv, b["linea"], "%s no tiene «Duración:»." % b["id"])
-        if c.get("personajes") is not None:
-            v = c["personajes"].strip()
-            plano["personajes"] = [] if normalizar(v) in ("", "ninguno", "nadie", "-", "—") else _nombres(v)
+        if c.get("personajes") is not None or c.get("en_cuadro") is not None:
+            completos, partes = _leer_personajes(c.get("personajes") or "")
+            ec_completos, ec_partes = _leer_en_cuadro(c.get("en_cuadro") or "")
+            plano["personajes"] = completos + [x for x in ec_completos if x not in completos]
+            for x in partes + ec_partes:
+                _anotar_parte(plano["partes"], x["parte"], x["personaje"])
             plano["personajes_fuente"] = "campo"
         elif c.get("continuidad"):
             nombres = []
@@ -614,6 +667,18 @@ def _seccion(secciones: dict, *prefijos):
         if any(nombre.startswith(p) for p in prefijos):
             return "\n".join(x for x in textos if x).strip() or None
     return None
+
+
+PROVEEDORES = ("seedance", "kling-api", "kling-mcp")
+
+
+def _proveedor(valor):
+    """'Kling API' -> 'kling-api'; None si no hay valor; el texto tal cual si no se reconoce."""
+    if not valor or not valor.strip():
+        return None
+    v = re.sub(r"[\s_]+", "-", normalizar(valor).strip("`. "))
+    return {"kling": "kling-api", "kling-por-api": "kling-api", "kling-por-mcp": "kling-mcp",
+            "byteplus": "seedance"}.get(v, v)
 
 
 def leer_prompts(ruta) -> dict:
@@ -641,7 +706,9 @@ def leer_prompts(ruta) -> dict:
                   "video": _seccion(s, "video", "prompt de video", "movimiento"),
                   "negativos": _seccion(s, "negativ") or c.get("negativos"),
                   "duracion": numero(c.get("duracion")) if c.get("duracion") else None,
-                  "audio": c.get("audio"), "modelo": c.get("modelo"), "otros": b["otros"]}
+                  "audio": c.get("audio"), "modelo": (c.get("modelo") or "").strip() or None,
+                  "proveedor": _proveedor(c.get("proveedor")), "proveedor_original": c.get("proveedor"),
+                  "otros": b["otros"]}
         if not bloque["cuadro_inicial"] and not bloque["video"]:
             _adv(adv, b["linea"], "%s no tiene «### Cuadro inicial» ni «### Video»." % b["id"])
         res["bloques"].append(bloque)
@@ -671,7 +738,7 @@ def leer_diseno_visual(ruta) -> dict:
         if cerca is not None:
             if linea.strip().startswith(cerca[0]):
                 if esperando_frase and ficha is not None:
-                    ficha["frase_continuidad"] = " ".join(x.strip() for x in cerca[1] if x.strip())
+                    ficha[esperando_frase] = " ".join(x.strip() for x in cerca[1] if x.strip())
                     esperando_frase = False
                 cerca = None
             else:
@@ -694,8 +761,8 @@ def leer_diseno_visual(ruta) -> dict:
             partes = re.split(r"\s*·\s*|\s*:\s*", contenido, maxsplit=1)
             tipo = _TIPOS_FICHA.get(_clave(partes[0])) if len(partes) == 2 else None
             nombre = partes[1].strip() if len(partes) == 2 else contenido
-            ficha = {"nombre": nombre, "linea": n, "frase_continuidad": None, "rasgos_fijos": None,
-                     "voz": None, "alias": [], "campos": {}}
+            ficha = {"nombre": nombre, "linea": n, "frase_continuidad": None, "frase_manos": None,
+                     "rasgos_fijos": None, "voz": None, "alias": [], "campos": {}}
             if tipo is None:
                 _adv(adv, n, "Ficha «%s» sin tipo reconocido (Personaje, Vestuario, Lugar, Objeto)." % contenido[:60])
                 res["otros"][nombre] = ficha
@@ -711,7 +778,7 @@ def leer_diseno_visual(ruta) -> dict:
                 res["general"][clave] = valor
             continue
         if esperando_frase and not clave:
-            ficha["frase_continuidad"] = _limpiar_frase(cuerpo)
+            ficha[esperando_frase] = _limpiar_frase(cuerpo)
             esperando_frase = False
             continue
         if not clave:
@@ -719,7 +786,10 @@ def leer_diseno_visual(ruta) -> dict:
         ficha["campos"][clave] = valor
         if clave.startswith("frase_de_continuidad") or clave in ("frase", "candado", "frase_continuidad"):
             ficha["frase_continuidad"] = _limpiar_frase(valor) or None
-            esperando_frase = not valor
+            esperando_frase = False if valor else "frase_continuidad"
+        elif clave.startswith("frase_de_manos") or clave in ("frase_manos", "manos"):
+            ficha["frase_manos"] = _limpiar_frase(valor) or None
+            esperando_frase = False if valor else "frase_manos"
         elif clave == "rasgos_fijos":
             ficha["rasgos_fijos"] = valor
         elif clave == "voz":
@@ -734,23 +804,53 @@ def leer_diseno_visual(ruta) -> dict:
     return res
 
 
-def resolver_personaje(nombre: str, personajes: dict):
-    """Clave de la ficha que corresponde a 'nombre' (VALENTINA -> 'Valentina Rojas') o None."""
+def candidatos_personaje(nombre: str, personajes: dict) -> list:
+    """Fichas que pueden ser 'nombre', en orden de prioridad.
+
+    1. Coincidencia exacta con el nombre de la ficha o con un alias: gana sola.
+    2. Si no hay exacta, coincidencia parcial («Valentina» -> «Valentina Rojas») contra el nombre
+       y los alias. Si queda más de una ficha, el nombre es ambiguo.
+    """
     buscado = normalizar(nombre)
     if not buscado:
-        return None
-    candidatos = []
+        return []
+    exactas, parciales = [], []
+    tokens_b = set(buscado.split())
     for clave, ficha in personajes.items():
-        nombres = [clave] + list(ficha.get("alias") or [])
-        for n in nombres:
-            nn = normalizar(n)
-            if nn == buscado:
-                return clave
-            tokens_b, tokens_n = buscado.split(), nn.split()
-            if nn.startswith(buscado + " ") or set(tokens_b) <= set(tokens_n):
-                candidatos.append(clave)
-                break
-    return candidatos[0] if len(candidatos) == 1 else None
+        nombres = [normalizar(n) for n in [clave] + list(ficha.get("alias") or [])]
+        if buscado in nombres:
+            exactas.append(clave)
+        elif any(nn.startswith(buscado + " ") or tokens_b <= set(nn.split()) for nn in nombres):
+            parciales.append(clave)
+    return exactas or parciales
+
+
+def resolver_personaje(nombre: str, personajes: dict):
+    """Clave de la ficha que corresponde a 'nombre' (VALENTINA -> 'Valentina Rojas') o None (sin ficha o ambiguo)."""
+    c = candidatos_personaje(nombre, personajes)
+    return c[0] if len(c) == 1 else None
+
+
+def _sin_signos(texto: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", normalizar(texto)).strip()
+
+
+def vestuarios_citados(texto: str, vestuarios: dict) -> list:
+    """Fichas de vestuario citadas en un texto como «Vestuario Elías ropa de taller»."""
+    salida = []
+    for m in re.finditer(r"\bVestuarios?\b\s*:?\s*([^+;.(\n]+)", texto or "", re.I):
+        citado = _sin_signos(m.group(1))
+        if not citado:
+            continue
+        completas = [k for k in vestuarios if citado.startswith(_sin_signos(k)) or _sin_signos(k).startswith(citado)]
+        if not completas:
+            duenos = [k for k in vestuarios
+                      if citado.startswith(_sin_signos(re.split(r"\s+[—–-]\s+", k)[0]))]
+            completas = duenos if len(duenos) == 1 else []
+        for k in completas[:1]:
+            if k not in salida:
+                salida.append(k)
+    return salida
 
 
 # ---------------------------------------------------------------- revisión y duración
@@ -820,11 +920,38 @@ def estimar_duracion(guion: dict, serie: dict = None, objetivo=None) -> dict:
     }
 
 
-def _ruta_revision(raiz: str, cap: str):
-    for r in (_ruta(raiz, "capitulos", cap, "revision.md"), _ruta(raiz, "revision", "%s-revision.md" % cap)):
+REVISIONES = {
+    # clave: (archivo en capitulos/EPxx/, alternativa en revision/)
+    "revision_guion": ("revision-guion.md", "%s-revision-guion.md"),
+    "revision": ("revision.md", "%s-revision.md"),
+}
+
+
+def ruta_revision(raiz: str, cap: str, tipo: str = "revision"):
+    """Ruta de la revisión del guion ('revision_guion') o de la final ('revision'), o None."""
+    archivo, alternativa = REVISIONES[tipo]
+    for r in (_ruta(raiz, "capitulos", cap, archivo), _ruta(raiz, "revision", alternativa % cap)):
         if os.path.isfile(r):
             return r
     return None
+
+
+_ruta_revision = ruta_revision  # nombre antiguo
+
+
+def siguiente_paso(archivos: dict) -> str:
+    """Siguiente etapa de un capítulo según los archivos que tiene."""
+    if not archivos.get("guion"):
+        return "escribir el guion (culebron-guion)"
+    if not archivos.get("storyboard"):
+        if not archivos.get("revision_guion"):
+            return "revisión del guion (culebron-revision)"
+        return "storyboard (culebron-storyboard)"
+    if not archivos.get("prompts"):
+        return "prompts (culebron-prompts)"
+    if not archivos.get("revision"):
+        return "revisión final de storyboard y prompts (culebron-revision)"
+    return "generación"
 
 
 def estado_serie(raiz) -> dict:
@@ -840,12 +967,17 @@ def estado_serie(raiz) -> dict:
     for cap in listar_capitulos(raiz):
         base = _ruta(raiz, "capitulos", cap)
         rutas = {k: _ruta(base, k + ".md") for k in ("guion", "storyboard", "prompts")}
-        rev = _ruta_revision(raiz, cap)
         item = {"id": cap, "archivos": {k: os.path.isfile(v) for k, v in rutas.items()},
                 "titulo": None, "escenas": 0, "planos": 0, "prompts": 0,
                 "duracion_estimada": None, "estado_duracion": None, "duracion_planos": None,
-                "revision": None, "advertencias": 0}
-        item["archivos"]["revision"] = rev is not None
+                "revision_guion": None, "revision": None, "advertencias": 0}
+        for tipo in REVISIONES:
+            rev = ruta_revision(raiz, cap, tipo)
+            item["archivos"][tipo] = rev is not None
+            if rev:
+                r = leer_revision(rev)
+                item[tipo] = {k: r[k] for k in ("puntaje", "puntaje_num", "maximo", "veredicto")}
+                item[tipo]["ruta"] = os.path.relpath(rev, raiz)
         if item["archivos"]["guion"]:
             g = leer_guion(rutas["guion"])
             item["titulo"] = g["titulo"]
@@ -863,24 +995,11 @@ def estado_serie(raiz) -> dict:
             p = leer_prompts(rutas["prompts"])
             item["prompts"] = len(p["bloques"])
             item["advertencias"] += len(p["advertencias"])
-        if rev:
-            r = leer_revision(rev)
-            item["revision"] = {k: r[k] for k in ("puntaje", "puntaje_num", "maximo", "veredicto")}
-            item["revision"]["ruta"] = os.path.relpath(rev, raiz)
-        a = item["archivos"]
-        if not a["guion"]:
-            item["siguiente"] = "escribir el guion (culebron-guion)"
-        elif not a["storyboard"]:
-            item["siguiente"] = "storyboard (culebron-storyboard)"
-        elif not a["prompts"]:
-            item["siguiente"] = "prompts (culebron-prompts)"
-        elif not a["revision"]:
-            item["siguiente"] = "revisión final (culebron-revision)"
-        else:
-            item["siguiente"] = "generación"
+        item["siguiente"] = siguiente_paso(item["archivos"])
         res["capitulos"].append(item)
     caps = res["capitulos"]
-    res["resumen"] = {k: sum(1 for c in caps if c["archivos"][k]) for k in ("guion", "storyboard", "prompts", "revision")}
+    res["resumen"] = {k: sum(1 for c in caps if c["archivos"][k])
+                      for k in ("guion", "revision_guion", "storyboard", "prompts", "revision")}
     res["resumen"]["capitulos"] = len(caps)
     return res
 

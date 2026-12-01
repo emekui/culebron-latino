@@ -81,7 +81,7 @@ Calama, Antofagasta, el campamento en la cordillera y la casa que espera. El tur
 - Mostrar con gusto accidentes graves o muertes: el peso se ve en lo que deja (el casco, la silla vacía en el comedor).
 - Nombres o logos de empresas mineras reales, faenas reconocibles o tragedias verdaderas.
 - Garabatos y burlas a migrantes. El migrante de la contratista es personaje, no chiste.
-- Los niños no se usan para romance ni violencia; solo como testigos o detonantes, con cuidado.
+- Romper la regla de menores. Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 
 ## Cómo se produce barato con IA
 

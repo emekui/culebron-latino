@@ -137,7 +137,7 @@ class EjemploLimpio(unittest.TestCase):
         cap = e["capitulos"][0]
         self.assertEqual((cap["escenas"], cap["planos"], cap["prompts"]), (2, 6, 6))
         self.assertEqual(cap["duracion_planos"], 17.0)
-        self.assertEqual(cap["revision"]["puntaje"], "32/40")
+        self.assertEqual(cap["revision"]["puntaje"], "26/30")
         self.assertEqual(cap["revision"]["veredicto"], "APROBADO")
         self.assertEqual(cap["siguiente"], "generación")
         json.dumps(e)  # serializable para el panel web
@@ -296,6 +296,140 @@ class Tolerancia(ConCopia):
         self.escribir(os.path.join("revision", "EP01-revision.md"), "| **Total** | **29/40** | |\n- Veredicto: CORREGIR\n")
         rev = cl.estado_serie(self.raiz)["capitulos"][0]["revision"]
         self.assertEqual((rev["puntaje"], rev["veredicto"]), ("29/40", "CORREGIR"))
+
+
+class PersonajesAmbiguos(unittest.TestCase):
+    """3: el alias se mira antes de declarar ambiguo un nombre, y la coincidencia exacta manda."""
+
+    FICHAS = {
+        "Elías Cárcamo": {"alias": ["Cárcamo"]},
+        "Niño Cárcamo": {"alias": []},
+        "Fermín Mansilla": {"alias": ["Señor del Arrayanal", "don Fermín"]},
+        "Aurora Mansilla": {"alias": []},
+    }
+
+    def test_alias_exacto_gana_a_coincidencia_parcial(self):
+        self.assertEqual(cl.resolver_personaje("CÁRCAMO", self.FICHAS), "Elías Cárcamo")
+        self.assertEqual(cl.resolver_personaje("señor del arrayanal", self.FICHAS), "Fermín Mansilla")
+
+    def test_parcial_en_dos_fichas_es_ambiguo(self):
+        self.assertIsNone(cl.resolver_personaje("Mansilla", self.FICHAS))
+        self.assertEqual(cl.candidatos_personaje("Mansilla", self.FICHAS), ["Fermín Mansilla", "Aurora Mansilla"])
+
+    def test_parcial_por_alias(self):
+        self.assertEqual(cl.resolver_personaje("Fermín", self.FICHAS), "Fermín Mansilla")
+        self.assertEqual(cl.resolver_personaje("Arrayanal", self.FICHAS), "Fermín Mansilla")
+
+    def test_exacta_con_nombre_de_ficha(self):
+        fichas = {"Elías": {"alias": []}, "Elías Cárcamo": {"alias": []}}
+        self.assertEqual(cl.resolver_personaje("ELÍAS", fichas), "Elías")
+        self.assertEqual(cl.resolver_personaje("Elías Cárcamo", fichas), "Elías Cárcamo")
+
+    def test_revisar_explica_la_ambiguedad(self):
+        tmp = tempfile.mkdtemp(prefix="culebron-")
+        try:
+            raiz = os.path.join(tmp, "serie")
+            shutil.copytree(EJEMPLO, raiz)
+            with open(os.path.join(raiz, "diseno-visual.md"), "a", encoding="utf-8") as f:
+                f.write("\n## Personaje · Camila Rojas\n- Frase de continuidad: `another woman`\n")
+            h = [x for x in revisar.revisar(raiz) if x["codigo"] == "personaje-sin-ficha"]
+            self.assertTrue(h)
+            self.assertIn("ambiguo", h[0]["mensaje"])
+            self.assertIn("Alias", h[0]["mensaje"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class PlanosDeManos(ConCopia):
+    """8: «En cuadro: manos de X» o «Personajes: X (solo manos)» no piden frase de cara."""
+
+    def preparar_manos(self, linea_storyboard, prompt):
+        with open(self.ruta("diseno-visual.md"), "a", encoding="utf-8") as f:
+            f.write("\n## Vestuario · Camila — delantal\n- Frase de continuidad: `grey work apron`\n")
+        dv = open(self.ruta("diseno-visual.md"), encoding="utf-8").read()
+        dv = dv.replace("- Estado EP01: delantal de taller en todas las escenas.\n",
+                        "- Estado EP01: delantal de taller en todas las escenas.\n"
+                        "- Frase de manos: `thin fingers with a silver thimble`\n")
+        with open(self.ruta("diseno-visual.md"), "w", encoding="utf-8") as f:
+            f.write(dv)
+        sb = open(self.ruta(EP01, "storyboard.md"), encoding="utf-8").read()
+        sb = sb.replace("- Continuidad: Personaje Camila; Lugar Taller de costura.",
+                        linea_storyboard + "\n- Continuidad: Vestuario Camila delantal; Lugar Taller de costura.")
+        with open(self.ruta(EP01, "storyboard.md"), "w", encoding="utf-8") as f:
+            f.write(sb)
+        pr = open(self.ruta(EP01, "prompts.md"), encoding="utf-8").read()
+        inicio = pr.index("9:16 vertical detail shot from slightly above.")
+        fin = pr.index("```", inicio)
+        with open(self.ruta(EP01, "prompts.md"), "w", encoding="utf-8") as f:
+            f.write(pr[:inicio] + prompt + "\n" + pr[fin:])
+
+    def errores(self):
+        return [(h["codigo"], h["mensaje"]) for h in revisar.revisar(self.raiz) if h["nivel"] == revisar.ERROR]
+
+    def test_lectura_de_en_cuadro(self):
+        self.escribir("sb.md", "## P01-01 · Manos\n- Escena: EP01-E01\n- Duración: 2 s\n"
+                               "- En cuadro: manos de Elías, mano del niño\n"
+                               "## P01-02 · Solo manos\n- Escena: EP01-E01\n- Duración: 2 s\n"
+                               "- Personajes: Aurora, Elías (solo manos)\n")
+        p1, p2 = cl.leer_storyboard(self.ruta("sb.md"))["planos"]
+        self.assertEqual(p1["personajes"], [])
+        self.assertEqual(p1["partes"], [{"personaje": "Elías", "parte": "manos"},
+                                        {"personaje": "niño", "parte": "mano"}])
+        self.assertEqual(p2["personajes"], ["Aurora"])
+        self.assertEqual(p2["partes"], [{"personaje": "Elías", "parte": "manos"}])
+
+    def test_sin_frase_de_cara_pero_con_manos_y_vestuario(self):
+        self.preparar_manos("- En cuadro: manos de Camila",
+                            "9:16 detail shot of thin fingers with a silver thimble guiding fabric, grey work apron, "
+                            "narrow sewing workshop. No text.")
+        self.assertEqual(self.errores(), [])
+
+    def test_solo_manos_entre_parentesis(self):
+        self.preparar_manos("- Personajes: Camila (solo manos)",
+                            "9:16 detail shot of thin fingers with a silver thimble, grey work apron. No text.")
+        self.assertEqual(self.errores(), [])
+
+    def test_falta_frase_de_manos(self):
+        self.preparar_manos("- En cuadro: manos de Camila", "9:16 detail shot. Hands, grey work apron. No text.")
+        self.assertEqual([c for c, _ in self.errores()], ["frase-manos"])
+
+    def test_falta_frase_de_vestuario(self):
+        self.preparar_manos("- En cuadro: manos de Camila",
+                            "9:16 detail shot of thin fingers with a silver thimble. No text.")
+        self.assertEqual([c for c, _ in self.errores()], ["frase-vestuario"])
+
+    def test_parte_de_personaje_sin_ficha(self):
+        self.preparar_manos("- En cuadro: manos de Rodrigo", "9:16 detail shot. Hands. No text.")
+        self.assertIn("personaje-sin-ficha", [c for c, _ in self.errores()])
+
+
+class DosRevisiones(ConCopia):
+    """9: revisión del guion en revision-guion.md y revisión final en revision.md."""
+
+    def test_lee_las_dos(self):
+        cap = cl.estado_serie(self.raiz)["capitulos"][0]
+        self.assertEqual(cap["revision_guion"]["puntaje"], "30/40")
+        self.assertEqual(cap["revision_guion"]["veredicto"], "APROBADO CON NOTAS")
+        self.assertEqual(cap["revision"]["puntaje"], "26/30")
+        self.assertTrue(cap["archivos"]["revision_guion"] and cap["archivos"]["revision"])
+        self.assertEqual(cl.estado_serie(self.raiz)["resumen"]["revision_guion"], 1)
+
+    def test_siguiente_paso(self):
+        os.remove(self.ruta(EP01, "revision.md"))
+        self.assertIn("revisión final", cl.estado_serie(self.raiz)["capitulos"][0]["siguiente"])
+        for n in ("storyboard.md", "prompts.md", "revision-guion.md"):
+            os.remove(self.ruta(EP01, n))
+        self.assertEqual(cl.estado_serie(self.raiz)["capitulos"][0]["siguiente"],
+                         "revisión del guion (culebron-revision)")
+        self.escribir(os.path.join(EP01, "revision-guion.md"), "- Puntaje: 28/40\n- Veredicto: APROBADO\n")
+        self.assertEqual(cl.estado_serie(self.raiz)["capitulos"][0]["siguiente"], "storyboard (culebron-storyboard)")
+
+    def test_revision_guion_en_carpeta_revision(self):
+        os.remove(self.ruta(EP01, "revision-guion.md"))
+        os.makedirs(self.ruta("revision"))
+        self.escribir(os.path.join("revision", "EP01-revision-guion.md"), "- Puntaje: 21/40\n- Veredicto: CORREGIR\n")
+        rev = cl.estado_serie(self.raiz)["capitulos"][0]["revision_guion"]
+        self.assertEqual((rev["puntaje"], rev["veredicto"]), ("21/40", "CORREGIR"))
 
 
 if __name__ == "__main__":

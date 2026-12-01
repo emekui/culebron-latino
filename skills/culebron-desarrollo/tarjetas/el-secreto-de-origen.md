@@ -33,7 +33,7 @@ Variantes:
 
 ## Ganchos de apertura
 
-- Una enfermera joven, de noche, cambia dos pulseras en dos cunas. Título: «Veinticinco años después».
+- Una enfermera joven, de noche, cambia dos pulseras en dos cunas. Corte por la pulsera: la misma pulsera, gastada, en la muñeca de una mujer adulta (sin rótulo de tiempo).
 - La protagonista recibe en la feria una medalla igual a la que tiene colgada su patrona.
 - «Usted no es mi hija», dice el padre en la camilla, y le aprieta la mano a la empleada.
 - Un sobre con el logo de un laboratorio en el basurero de la cocina.
