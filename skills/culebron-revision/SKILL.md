@@ -20,7 +20,7 @@ Si falta un documento, salta solo las revisiones que dependen de él y deja cons
 
 ## Entregable
 
-Si hay que guardarlo: `revision/EP01-revision.md` (o `revision/<tema>-revision.md`). Si basta con responder, se responde en la conversación con la misma estructura.
+Si hay que guardarlo: `capitulos/EP01/revision.md` (o `revision/<tema>-revision.md` si no es de un capítulo). Si basta con responder, se responde en la conversación con la misma estructura.
 
 ```markdown
 # EP01 · Revisión

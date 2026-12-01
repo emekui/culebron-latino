@@ -1,5 +1,7 @@
 # Culebrón Latino 🎬
 
+[![skills.sh](https://skills.sh/b/emekui/culebron-latino)](https://skills.sh/emekui/culebron-latino)
+
 **Skills para Claude Code que enseñan a crear microdramas latinos**: series verticales de capítulos de 60 a 90 segundos, con el ritmo de los short-dramas chinos y el alma de la telenovela venezolana y mexicana.
 
 De la idea al guion, del guion al storyboard y del storyboard a los prompts de imagen y video, listos para generarse con IA.
@@ -23,6 +25,20 @@ De la idea al guion, del guion al storyboard y del storyboard a los prompts de i
 
 ## Instalar
 
+**Como plugin de Claude Code** (recomendado, se actualiza con un comando):
+
+```
+/plugin install culebron-latino --marketplace emekui/culebron-latino
+```
+
+**Con skills.sh:**
+
+```bash
+npx skills add emekui/culebron-latino
+```
+
+**A mano:**
+
 ```bash
 git clone https://github.com/emekui/culebron-latino.git
 mkdir -p ~/.claude/skills
@@ -31,7 +47,22 @@ cp -r culebron-latino/skills/* ~/.claude/skills/
 
 Reinicia Claude Code y pídele, por ejemplo: *«Armemos un culebrón de 10 capítulos sobre una garzona humillada que vuelve como dueña del restaurante.»*
 
-Esta versión (0.1) es solo de instrucciones y guías: no ejecuta scripts, no llama a ninguna API y no gasta créditos. Tú decides con qué modelo generar las imágenes y los videos.
+## Herramientas (versión 0.2)
+
+Scripts en `skills/culebron-latino/scripts/`, en Python 3.9+ y solo con la biblioteca estándar, así que no hay que instalar nada:
+
+| Script | Qué hace |
+|---|---|
+| `panel.py` | **Panel web local** para la persona que dirige la serie: avance por capítulo, fichas de personajes con su foto, guion y planos con sus prompts, y lo gastado por proveedor. Solo corre en tu computador (127.0.0.1), con clave en la URL, y solo muestra: no modifica nada. |
+| `revisar.py` | Revisa que todo calce entre documentos antes de gastar: personajes sin ficha, planos sin prompt, IDs repetidos y frases de continuidad que faltan. |
+| `duracion.py` | Estima cuántos segundos dura un capítulo y avisa si se pasa del objetivo o se queda corto. |
+| `produccion.py` | Genera los videos con **Seedance** (BytePlus internacional) o **Kling por API**. Primero muestra la lista de trabajos con el costo estimado, y solo genera después de que escribes `CONFIRMO <código>`. Lleva un registro de todo lo generado y rechazado. |
+
+**Kling por MCP:** si usas el conector de Kling en Claude, en `serie.md` pon `Producción: kling-mcp` y Claude genera con el conector siguiendo el mismo flujo de confirmación y registro. Ver `skills/culebron-prompts/referencias/kling-mcp.md`.
+
+**Llaves:** solo por variables de entorno (`BYTEPLUS_ARK_API_KEY`; `KLING_ACCESS_KEY` y `KLING_SECRET_KEY`). Nunca se imprimen ni se guardan en archivos. El script solo se conecta a los dominios oficiales de cada proveedor.
+
+> La conexión con la **API de Kling** es experimental: Kling cambió su forma de autenticar y todavía no se prueba con llaves reales. Si recibes un error 401, abre un issue. La conexión con Seedance sigue el mismo formato que usamos en producción.
 
 ## Reglas que el skill respeta siempre
 

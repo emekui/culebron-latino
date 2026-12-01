@@ -1,0 +1,11 @@
+{
+  "name": "culebron-latino",
+  "displayName": "Culebrón Latino",
+  "version": "0.2.0",
+  "description": "Microdramas latinos (culebrón, teleserie, short-drama vertical): la mecánica china con alma de telenovela. Desarrollo, guion, storyboard, prompts, revisión, panel web y producción con Seedance y Kling.",
+  "author": { "name": "Culebrón Latino contributors", "url": "https://github.com/emekui/culebron-latino" },
+  "homepage": "https://github.com/emekui/culebron-latino",
+  "repository": "https://github.com/emekui/culebron-latino",
+  "license": "MIT",
+  "keywords": ["microdrama", "telenovela", "culebrón", "short-drama", "guion", "storyboard", "ai-video", "español"]
+}

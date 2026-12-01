@@ -1,0 +1,15 @@
+{
+  "name": "culebron-latino",
+  "description": "Skills de Claude Code para crear microdramas latinos: culebrón, teleserie y short-drama vertical.",
+  "owner": {
+    "name": "Culebrón Latino contributors",
+    "url": "https://github.com/emekui/culebron-latino"
+  },
+  "plugins": [
+    {
+      "name": "culebron-latino",
+      "source": "./",
+      "description": "Microdramas latinos con la mecánica china y el alma de la telenovela."
+    }
+  ]
+}

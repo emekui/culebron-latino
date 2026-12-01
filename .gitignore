@@ -2,3 +2,6 @@
 *.mp4
 *.mov
 .env
+__pycache__/
+*.pyc
+produccion/
