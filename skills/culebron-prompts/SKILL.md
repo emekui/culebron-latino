@@ -48,6 +48,10 @@ Static close-up, one continuous 2-second shot. An older woman's open hand enters
 ```
 ````
 
+## Generar
+
+Con `prompts.md` revisado (`revisar.py` sin errores), los videos se generan con `culebron-latino/scripts/produccion.py`: `plan` muestra la lista y el costo estimado y pide `CONFIRMO <hash>`; `ejecutar` genera solo lo confirmado y lo anota en `produccion/registro.jsonl`. Funciona con Seedance (BytePlus) y la API de Kling. Si se usa el conector MCP de Kling, el flujo es el mismo y está en `referencias/kling-mcp.md`. Si Seedance rechaza un plano por cara realista, ese plano se hace con Kling.
+
 ## Reglas que no se negocian
 
 - **Ningún rostro parecido a una persona real.** Nada de nombres de famosos, «looks like…», ni fotos de personas reales como referencia. Si una cara generada recuerda a alguien conocido, se cambia.

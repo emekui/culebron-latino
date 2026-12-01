@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.2.0 — 2026-12-01
+- Panel web local en español (`panel.py`): avance, fichas, capítulos y costos.
+- `revisar.py` (cruce entre documentos) y `duracion.py` (estimación de segundos).
+- `produccion.py`: Seedance (BytePlus internacional) y Kling por API, con lista de trabajos, costo estimado, confirmación escrita y registro. Kling también por MCP (`kling-mcp.md`).
+- Repo instalable como plugin de Claude Code (marketplace propio) y con skills.sh.
+- Formatos documentados en `skills/culebron-latino/referencias/formatos.md`.
+
 ## 0.1.0 — 2026-12-01
 - Primera versión: seis skills en español (entrada, desarrollo, guion, storyboard, prompts y revisión).
 - Tarjetas de telenovela venezolana y mexicana, más las adaptadas del short-drama chino.

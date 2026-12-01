@@ -62,4 +62,15 @@ El usuario puede entrar por cualquier etapa. Si trae un guion propio, se respeta
 
 Cuando pregunten «¿en qué va la serie?», revisa qué archivos existen y responde en 5 líneas: capítulos escritos, revisados, con storyboard y con prompts, y el siguiente paso concreto.
 
+## Herramientas
+
+Los scripts de `scripts/` (Python 3.9+, sin instalar nada; todos sin internet salvo `produccion.py`) revisan lo que se puede contar. No reemplazan la revisión de `culebron-revision`: solo atrapan descuadres mecánicos.
+
+- **`python3 scripts/duracion.py capitulos/EP01/guion.md`**: estima cuántos segundos dura el capítulo, cuánto es voz en off y si se pasa o le falta para el objetivo de `serie.md` (`--objetivo 75` lo cambia; `--json` para máquinas). Córrelo cada vez que se escribe o se corta un guion, antes de pasar al storyboard.
+- **`python3 scripts/revisar.py <carpeta-de-la-serie> [--capitulo EP01]`**: cruza guion, storyboard, prompts y diseño visual: personajes sin ficha, planos sin prompt o prompts sin plano, IDs repetidos o mal escritos, escenas que no existen, frases de continuidad que no están literales y duración total de los planos. Córrelo después de cada storyboard y de cada `prompts.md`, y siempre antes de gastar créditos. Si termina con errores (código 1), se corrigen antes de generar.
+- **`python3 scripts/panel.py <carpeta-de-la-serie> [--puerto 8765] [--no-abrir]`**: abre en el navegador un panel local, solo de lectura, para quien dirige la serie: avance y siguiente paso por capítulo, fichas de personajes y lugares con sus imágenes, guion con sus planos y prompts lado a lado, la revisión automática y los costos de `produccion/registro.jsonl`. Solo se ve en este computador (127.0.0.1, con una llave en el enlace que imprime la terminal); Ctrl+C lo cierra.
+- **`python3 scripts/produccion.py plan <carpeta-de-la-serie> --capitulo EP01 [--planos P01-03,P01-04] [--proveedor seedance|kling-api|kling-mcp]`**: el único script que se conecta a internet, y solo para generar. Arma la cola de videos desde `prompts.md` (cuadros iniciales en `produccion/EP01/cuadros/P01-01.png`), muestra el costo **estimado** y la frase exacta `CONFIRMO <hash>`. Recién cuando el autor la escribe: `produccion.py ejecutar <serie> --plan <hash> --confirmo <hash>` envía, espera, descarga a `produccion/EP01/` y anota cada trabajo en `produccion/registro.jsonl`; `produccion.py estado <serie>` resume lo gastado y lo rechazado. Llaves solo por variables de entorno (`BYTEPLUS_ARK_API_KEY`, `KLING_ACCESS_KEY`, `KLING_SECRET_KEY`); proveedor por defecto en `serie.md` (`Producción: seedance | kling-api | kling-mcp`).
+
+Los formatos exactos que leen están en `referencias/formatos.md`.
+
 Método derivado de Drama Skills (zenstory-ai, MIT).
