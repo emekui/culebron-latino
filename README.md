@@ -62,7 +62,7 @@ Scripts en `skills/culebron-latino/scripts/`, en Python 3.9+ y solo con la bibli
 
 **Llaves:** solo por variables de entorno (`BYTEPLUS_ARK_API_KEY`; `KLING_ACCESS_KEY` y `KLING_SECRET_KEY`). Nunca se imprimen ni se guardan en archivos. El script solo se conecta a los dominios oficiales de cada proveedor.
 
-> La conexión con la **API de Kling** es experimental: Kling cambió su forma de autenticar y todavía no se prueba con llaves reales. Si recibes un error 401, abre un issue. La conexión con Seedance sigue el mismo formato que usamos en producción.
+> La conexión con la **API de Kling** es experimental: Kling cambió su forma de autenticar y todavía no se prueba con llaves reales. Si recibes un error 401, abre un issue. La conexión con Seedance está probada con la API real (1-dic-2026).
 
 ## Reglas que el skill respeta siempre
 

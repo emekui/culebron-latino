@@ -33,7 +33,9 @@ import culebron_lib as cl  # noqa: E402
 PROVEEDORES = ("seedance", "kling-api", "kling-mcp")
 # Dólares por segundo de video cobrado. Valores conservadores (por arriba) para no quedarse corto;
 # el precio real lo fija cada proveedor y cambia seguido.
-PRECIOS_POR_DEFECTO = {"seedance": 0.12, "kling-api": 0.10, "kling-mcp": 0.10}
+# Seedance cobra por tokens: medido el 1-dic-2026, 5 s a 720p = 108.900 tokens ≈ US$ 0,76 (≈ US$ 7 por millón).
+SEEDANCE_USD_POR_MILLON_TOKENS = 7.0
+PRECIOS_POR_DEFECTO = {"seedance": 0.15, "kling-api": 0.10, "kling-mcp": 0.10}
 MODELOS_POR_DEFECTO = {"seedance": "dreamina-seedance-2-5-flash-261115",  # VERIFICAR: ID vigente en ModelArk
                        "kling-api": "kling-2.6", "kling-mcp": "kling-2.6"}
 # Duración que acepta cada proveedor (s). Kling: 5 o 10. Seedance: entero en rango. VERIFICAR rango Seedance.
@@ -239,6 +241,9 @@ class Seedance:
         estado = r.get("status")
         uso = r.get("usage") or {}
         res = {"estado_crudo": estado, "tokens": uso.get("total_tokens") or uso.get("completion_tokens")}
+        if estado == "succeeded" and res["tokens"]:
+            # costo real a partir de los tokens que informa BytePlus
+            res["costo"] = round(float(res["tokens"]) / 1e6 * SEEDANCE_USD_POR_MILLON_TOKENS, 4)
         if estado == "succeeded":
             res.update(fase="ok", url=(r.get("content") or {}).get("video_url"))
         elif estado in ("failed", "cancelled", "expired"):
