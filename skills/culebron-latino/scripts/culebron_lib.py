@@ -1004,6 +1004,179 @@ def estado_serie(raiz) -> dict:
     return res
 
 
+# ---------------------------------------------------------------- escaleta.md
+
+RE_CAP_ESCALETA = re.compile(r"^(?:cap(?:[íi]tulo)?|ep(?:isodio)?)\.?\s*0*(\d{1,3})\b\s*[·:.\-—–]?\s*(.*)$", re.I)
+RE_CAMPO_ESCALETA = re.compile(r"^([^:()]{2,40}?)\s*(?:\([^)]*\))?\s*:\s*(.*)$")
+_CAMPOS_ESCALETA = (("arranque", "arranque"), ("quiere", "quiere"), ("choca", "choca_con"), ("giro", "giro"),
+                    ("subidon", "subidon"), ("corte", "corte"), ("queda_asi", "queda_asi"),
+                    ("siembra", "siembra_cosecha"), ("cosecha", "siembra_cosecha"), ("pago", "pago"))
+
+
+def leer_tablas_md(texto: str) -> list:
+    """Tablas markdown de un texto: [{"titulo", "encabezados", "filas", "linea"}] (titulo = último ## antes)."""
+    tablas, titulo, actual = [], "", None
+    for n, linea in enumerate((texto or "").split("\n"), 1):
+        s = linea.strip()
+        if s.startswith("#"):
+            titulo = s.lstrip("#").strip()
+        if s.startswith("|") and s.count("|") >= 2:
+            celdas = [c.strip() for c in s.strip("|").split("|")]
+            if actual is None:
+                actual = {"titulo": titulo, "encabezados": celdas, "filas": [], "linea": n}
+                tablas.append(actual)
+            elif all(re.fullmatch(r":?-{2,}:?", c) for c in celdas if c):
+                continue
+            else:
+                actual["filas"].append(celdas)
+        else:
+            actual = None
+    return tablas
+
+
+def _numeros_cap(texto: str) -> list:
+    return [int(x) for x in re.findall(r"\d+", texto or "")]
+
+
+def _leer_escalones(texto: str) -> list:
+    """«Escalones de temporada: EP01–EP03, ...; EP04–EP06, ...» (en un párrafo o bajo un título)."""
+    m = re.search(r"escalones de (?:la )?temporada", normalizar_lineas(texto))
+    if not m:
+        return []
+    resto = texto[m.end():]
+    inicio_linea = texto.rfind("\n", 0, m.start()) + 1
+    if texto[inicio_linea:m.start()].lstrip().startswith("#"):  # «## Escalones de temporada» + lista
+        bloque = re.split(r"\n\s*#", resto, maxsplit=1)[0]
+    else:
+        bloque = re.split(r"\n\s*\n", resto, maxsplit=1)[0]
+    escalones = []
+    for trozo in re.split(r";|\n", bloque):
+        mm = re.search(r"EP\s*0*(\d{1,3})\s*(?:(?:[–\-—]|a|al)\s*(?:EP\s*)?0*(\d{1,3}))?\s*[,:.)]?\s*(.*)$",
+                       trozo.strip(" -*:"), re.I)
+        if not mm:
+            continue
+        desde = int(mm.group(1))
+        hasta = int(mm.group(2) or desde)
+        texto_esc = mm.group(3).strip().rstrip(".").strip()
+        escalones.append({"desde": min(desde, hasta), "hasta": max(desde, hasta), "texto": texto_esc})
+    return escalones
+
+
+def normalizar_lineas(texto: str) -> str:
+    """Como normalizar(), pero conserva la cantidad de caracteres (para usar posiciones en el texto original)."""
+    salida = []
+    for c in texto or "":
+        d = unicodedata.normalize("NFKD", c)
+        base = "".join(x for x in d if not unicodedata.combining(x)) or c
+        salida.append(base[0].lower() if base else c)
+    return "".join(salida)
+
+
+def leer_escaleta(ruta) -> dict:
+    """Lee escaleta.md: capítulos (CAP 01 · «Título» + campos), escalones, siembras y ritmo de favores."""
+    adv = []
+    res = {"ruta": ruta, "existe": bool(ruta) and os.path.isfile(ruta), "capitulos": [], "escalones": [],
+           "siembras": [], "favores": None, "advertencias": adv}
+    texto = _leer_texto(ruta, adv) if res["existe"] else None
+    if texto is None:
+        return res
+    actual, ultimo = None, None
+    for n, linea in _sin_comentarios(texto):
+        s = linea.strip()
+        if not s or s.startswith("```") or s.startswith("|"):
+            if s.startswith("|"):
+                actual = None
+            continue
+        limpia = s.lstrip("#").strip().strip("*").strip()
+        m = RE_CAP_ESCALETA.match(limpia)
+        if m:
+            titulo = re.sub(r"[«»\"“”*]", "", m.group(2)).strip(" ·:-")
+            actual = {"numero": int(m.group(1)), "id": "EP%02d" % int(m.group(1)), "titulo": titulo,
+                      "campos": {}, "linea": n}
+            res["capitulos"].append(actual)
+            ultimo = None
+            continue
+        if s.startswith("#"):
+            actual = None
+            continue
+        if actual is None:
+            continue
+        sin_vineta = re.sub(r"^[-*+]\s+", "", s)
+        mb = re.match(r"^\*\*([^*]+?)\*\*\s*(.*)$", sin_vineta)  # **Quiere:** ... o **Quiere**: ...
+        if mb:
+            sin_vineta = mb.group(1) + (" " if mb.group(1).endswith(":") else "") + mb.group(2)
+        mc = RE_CAMPO_ESCALETA.match(sin_vineta)
+        clave = None
+        if mc:
+            k = _clave(mc.group(1))
+            for prefijo, destino in _CAMPOS_ESCALETA:
+                if k.startswith(prefijo):
+                    clave = destino
+                    break
+        if clave:
+            valor = mc.group(2).strip()
+            previo = actual["campos"].get(clave)
+            actual["campos"][clave] = (previo + " " + valor) if previo else valor
+            ultimo = clave
+        elif ultimo:
+            actual["campos"][ultimo] += " " + sin_vineta
+    vistos = {}
+    for c in res["capitulos"]:
+        if c["id"] in vistos:
+            _adv(adv, c["linea"], "El capítulo %s aparece dos veces en la escaleta." % c["id"])
+        vistos[c["id"]] = True
+    res["escalones"] = _leer_escalones(texto)
+    for t in leer_tablas_md(texto):
+        enc = [_clave(x) for x in t["encabezados"]]
+        tit = _clave(t["titulo"])
+        if any("siembra" in x for x in enc) and any("cosecha" in x for x in enc):
+            i_s = next(i for i, x in enumerate(enc) if "siembra" in x and "cap" in x) \
+                if any("siembra" in x and "cap" in x for x in enc) else None
+            i_c = next(i for i, x in enumerate(enc) if "cosecha" in x and "cap" in x) \
+                if any("cosecha" in x and "cap" in x for x in enc) else None
+            i_q = next((i for i, x in enumerate(enc) if x.startswith("que") or "siembra" == x), 1)
+            for f in t["filas"]:
+                if not f or not re.match(r"^S-?\d+", f[0].strip(), re.I):
+                    continue
+                def col(i):
+                    return f[i] if i is not None and i < len(f) else ""
+                res["siembras"].append({"id": f[0].strip(), "que": col(i_q), "fila": f,
+                                        "siembra": _numeros_cap(col(i_s)), "cosecha": _numeros_cap(col(i_c))})
+            res["tabla_siembras"] = t
+        elif "favor" in tit or any("favor" in x for x in enc):
+            res["favores"] = t
+    return res
+
+
+def leer_favores_biblia(ruta):
+    """Tabla del ritmo de favores en biblia.md (si la escaleta no la trae)."""
+    texto = _leer_texto(ruta, []) if ruta and os.path.isfile(ruta) else None
+    for t in leer_tablas_md(texto or ""):
+        if "favor" in _clave(t["titulo"]) or any("favor" in _clave(x) for x in t["encabezados"]):
+            return t
+    return None
+
+
+def personajes_biblia(ruta) -> list:
+    """Nombres de los personajes según los «### Nombre · ...» de la sección Personajes de biblia.md."""
+    texto = _leer_texto(ruta, []) if ruta and os.path.isfile(ruta) else None
+    nombres, dentro = [], False
+    for linea in (texto or "").split("\n"):
+        s = linea.strip()
+        if s.startswith("## ") and not s.startswith("###"):
+            dentro = "personaje" in normalizar(s)
+            continue
+        if dentro and s.startswith("###"):
+            partes = [p.strip() for p in re.split(r"[·|]", s.lstrip("#")) if p.strip()]
+            partes = [p for p in partes if normalizar(p) not in ("secundaria", "secundario", "protagonista",
+                                                                 "antagonista", "principal")]
+            if partes:
+                nombre = partes[0].split(",")[0].strip()
+                if nombre and nombre not in nombres:
+                    nombres.append(nombre)
+    return nombres
+
+
 def formato_num(x, decimales: int = 1) -> str:
     """Número con coma decimal: 16.8 -> '16,8'."""
     if x is None:

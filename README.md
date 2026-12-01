@@ -53,7 +53,7 @@ Scripts en `skills/culebron-latino/scripts/`, en Python 3.9+ y solo con la bibli
 
 | Script | Qué hace |
 |---|---|
-| `panel.py` | **Panel web local** para la persona que dirige la serie: avance por capítulo, fichas de personajes con su foto, guion y planos con sus prompts, y lo gastado por proveedor. Solo corre en tu computador (127.0.0.1), con clave en la URL, y solo muestra: no modifica nada. |
+| `panel.py` | **Panel web local** para la persona que dirige la serie: avance por capítulo, fichas de personajes con su foto, guion y planos con sus prompts, y lo gastado por proveedor. Incluye el **taller de la historia**: la temporada completa en tarjetas, los hilos (siembras y cosechas), las cachetadas de cada capítulo y las tarjetas de género y ambiente que usa la serie. Solo corre en tu computador (127.0.0.1), con clave en la URL, y solo muestra: no modifica nada. |
 | `revisar.py` | Revisa que todo calce entre documentos antes de gastar: personajes sin ficha, planos sin prompt, IDs repetidos y frases de continuidad que faltan. |
 | `duracion.py` | Estima cuántos segundos dura un capítulo y avisa si se pasa del objetivo o se queda corto. |
 | `produccion.py` | Genera los videos con **Seedance** (BytePlus internacional) o **Kling por API**, eligiendo el proveedor plano por plano (`- Proveedor:` en `prompts.md`). Primero muestra la lista de trabajos por proveedor, el costo estimado y los segundos cobrados contra los útiles, aunque falten los cuadros iniciales (`--sin-guardar` no escribe nada), y solo genera después de que escribes `CONFIRMO <código>`. Lleva un registro de todo lo generado y rechazado. |

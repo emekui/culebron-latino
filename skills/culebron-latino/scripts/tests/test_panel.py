@@ -185,6 +185,146 @@ class TestEscape(ConServidor):
         self.assertIn("&lt;script&gt;", html)
 
 
+ARRAYAN = os.path.normpath(os.path.join(AQUI, "..", "..", "..", "..", "ejemplos", "la-deuda-del-arrayan"))
+
+
+class TestTallerArrayan(ConServidor):
+    """Vistas del taller con la serie de ejemplo completa (10 capítulos en la escaleta)."""
+
+    def setUp(self):
+        global EJEMPLO
+        self._ejemplo, EJEMPLO = EJEMPLO, ARRAYAN
+        try:
+            super().setUp()
+        finally:
+            EJEMPLO = self._ejemplo
+
+    def test_temporada_diez_capitulos(self):
+        antes = self.snapshot()
+        estado, html, _ = self.get("/temporada")
+        self.assertEqual(estado, 200)
+        for n in range(1, 11):
+            self.assertIn('id="ep%02d"' % n, html)
+            self.assertIn("Capítulo %d<" % n, html)
+        for titulo in ("El cuchillo del arrayanal", "Lo que se debe"):
+            self.assertIn(titulo, html)
+        for campo in ("Arranque", "Quiere", "Choca con", "Giro", "Subidón", "Corte"):
+            self.assertIn(campo, html)
+        self.assertIn("Escalón 1 · capítulos 1 a 3", html)
+        self.assertIn("Escalón 4 · capítulos 9 a 10", html)
+        self.assertIn("/archivo/imagenes/ep01.jpg", html)
+        self.assertIn("/capitulo/EP01", html)
+        self.assertIn("Revisión del guion", html)
+        self.assertEqual(self.get("/archivo/imagenes/ep10.jpg")[0], 200)
+        self.assertNotIn("http://", html.replace("http://127.0.0.1", ""))
+        self.assertEqual(antes, self.snapshot(), "el panel no debe escribir en la serie")
+
+    def test_portada_enlaza_temporada_y_tarjetas(self):
+        estado, html, _ = self.get("/")
+        self.assertEqual(estado, 200)
+        self.assertIn('href="/temporada?t=llave-de-prueba"', html)
+        self.assertIn("Tarjetas que usa esta serie", html)
+        self.assertIn("Cachetada y revancha", html)
+        self.assertIn("Chiloé, la isla", html)
+
+    def test_hilos(self):
+        estado, html, _ = self.get("/hilos")
+        self.assertEqual(estado, 200)
+        for n in range(1, 10):
+            self.assertIn("S-%02d" % n, html)
+        self.assertIn('class="punto ambos"', html)  # S-01: se siembra y se cosecha en el 1
+        self.assertIn("Ritmo de favores", html)
+        self.assertIn("La marea temprana", html)
+        self.assertNotIn("<script", html)
+
+    def test_cachetadas(self):
+        estado, html, _ = self.get("/cachetadas")
+        self.assertEqual(estado, 200)
+        self.assertIn("Lectura automática", html)
+        for n in range(1, 11):
+            self.assertIn('id="cachetada-ep%02d"' % n, html)
+        self.assertIn("Rodrigo", html)
+        self.assertIn("Sí, en público", html)
+
+    def test_tarjetas_y_filtros(self):
+        estado, html, _ = self.get("/tarjetas")
+        self.assertEqual(estado, 200)
+        self.assertIn("Ambiente", html)
+        self.assertIn("tarjeta-ambientes-chile-chiloe-isla", html)
+        self.assertIn("tarjeta-ambientes-mexico-hacienda-y-rancho", html)
+        self.assertIn("tarjeta-tarjetas-cachetada-y-revancha", html)
+        self.assertIn("La serie la nombra", html)
+        self.assertIn("<table>", html)  # markdown con tablas renderizado
+        estado, html, _ = self.get("/tarjetas?pais=chile&tipo=ambiente")
+        self.assertEqual(estado, 200)
+        self.assertIn("tarjeta-ambientes-chile-chiloe-isla", html)
+        self.assertNotIn("tarjeta-ambientes-mexico-hacienda-y-rancho", html)
+        self.assertNotIn("tarjeta-tarjetas-cachetada-y-revancha", html)
+        estado, html, _ = self.get("/tarjetas?serie=1")
+        self.assertIn("tarjeta-tarjetas-cachetada-y-revancha", html)
+        self.assertNotIn("tarjeta-tarjetas-la-villana", html)
+        # valores raros en los filtros se ignoran y se escapan
+        estado, html, _ = self.get("/tarjetas?pais=%3Cscript%3E&tipo=..%2F..&ver=..%2F..%2Fsecreto")
+        self.assertEqual(estado, 200)
+        self.assertNotIn("<script>", html)
+        self.assertNotIn("..%2F..%2Fsecreto", html)
+        self.assertNotIn("../../secreto", html)
+        self.assertNotIn(" open>", html)
+
+    def test_traversal_sigue_bloqueado(self):
+        for ruta in ("/archivo/../secreto.png", "/archivo/%2e%2e/secreto.png", "/archivo/imagenes/..%2f..%2fsecreto.png",
+                     "/archivo/..%2f..%2fculebron-desarrollo%2ftarjetas%2fla-villana.md",
+                     "/tarjetas/../../secreto.png", "/temporada/../secreto.png"):
+            self.assertIn(self.get(ruta)[0], (403, 404), ruta)
+        self.assertEqual(self.get("/temporada", token=None)[0], 403)
+        self.assertEqual(self.get("/tarjetas", token="otra")[0], 403)
+
+
+class TestTallerSerieDePrueba(ConServidor):
+    """La serie mínima de pruebas no tiene escaleta ni biblia: las vistas igual responden."""
+
+    def test_vistas_sin_escaleta(self):
+        for ruta, texto in (("/temporada", "escaleta.md"), ("/hilos", "siembras"), ("/cachetadas", "escaleta.md"),
+                            ("/tarjetas", "Ambiente")):
+            estado, html, _ = self.get(ruta)
+            self.assertEqual(estado, 200, ruta)
+            self.assertIn(texto, html, ruta)
+        self.assertIn("EP01", self.get("/temporada")[1])  # el capítulo con carpeta aparece igual
+
+    def test_escaleta_con_html_escapada(self):
+        with open(os.path.join(self.raiz, "escaleta.md"), "w", encoding="utf-8") as f:
+            f.write("Escalones de temporada: EP01–EP02, <b>arranque</b>.\n\n"
+                    "CAP 01 · «La <script>alert(1)</script>»\nArranque: algo **fuerte**.\nQuiere: x\n\n"
+                    "CAP 02 · «Sin pago»\nArranque: nada.\n\n"
+                    "## Siembras y cosechas\n\n| ID | Qué | Cap. siembra | Cap. cosecha |\n|---|---|---|---|\n"
+                    "| S-01 | <img src=x> | 01 | 02 |\n")
+        estado, html, _ = self.get("/temporada")
+        self.assertEqual(estado, 200)
+        self.assertNotIn("<script>", html)
+        self.assertNotIn("<b>arranque", html)
+        self.assertIn("<strong>fuerte</strong>", html)
+        estado, html, _ = self.get("/hilos")
+        self.assertIn("S-01", html)
+        self.assertNotIn("<img src=x>", html)
+        estado, html, _ = self.get("/cachetadas")
+        self.assertIn("Falta el Subidón", html)
+        self.assertIn("Falta el Corte", html)
+
+
+class TestMarkdown(unittest.TestCase):
+    def test_basico_y_escapado(self):
+        import taller
+        h = taller.md_a_html("# Título\n\n- uno **dos**\n  - tres\n1. a\n\n| a | b |\n|---|---|\n| <x> | `y` |\n\n"
+                             "> cita\n\n[enlace](javascript:alert(1)) <script>")
+        self.assertIn("<h3>Título</h3>", h)
+        self.assertIn("<strong>dos</strong>", h)
+        self.assertIn("<ul><li>uno <strong>dos</strong><ul><li>tres</li></ul></li></ul><ol>", h)
+        self.assertIn("<td>&lt;x&gt;</td><td><code>y</code></td>", h)
+        self.assertIn("<blockquote>", h)
+        self.assertNotIn("javascript", h)
+        self.assertNotIn("<script>", h)
+
+
 class TestRutaSegura(unittest.TestCase):
     def test_rechaza(self):
         for rel in ("", "/etc/passwd", "../x.png", "a/../../x.png", "a//b.png", "x\x00.png"):

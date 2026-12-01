@@ -28,6 +28,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culebron_lib as cl  # noqa: E402
 import revisar as rv  # noqa: E402
+import taller  # noqa: E402
 
 EXT_IMAGEN = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 EXT_VIDEO = {".mp4", ".webm", ".mov"}
@@ -162,9 +163,9 @@ def imagenes_de_ficha(raiz: str, nombre: str, ficha: dict) -> list:
 
 CSS = """
 :root{--fondo:#faf8f5;--tarjeta:#fff;--texto:#1f1d1a;--suave:#6b655d;--linea:#e4dfd7;--acento:#b4372b;
---ok:#1f7a3f;--no:#a33;--aviso:#9a6400;--codigo:#f3efe8}
+--ok:#1f7a3f;--no:#a33;--aviso:#9a6400;--codigo:#f3efe8;--calido:#f6ebdd}
 @media (prefers-color-scheme:dark){:root{--fondo:#171513;--tarjeta:#221f1c;--texto:#eee9e2;--suave:#a39b90;
---linea:#38332d;--acento:#ef7a6b;--ok:#5fc983;--no:#f07c7c;--aviso:#e6b450;--codigo:#2b2723}}
+--linea:#38332d;--acento:#ef7a6b;--ok:#5fc983;--no:#f07c7c;--aviso:#e6b450;--codigo:#2b2723;--calido:#2e2620}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--texto);
 font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -197,13 +198,14 @@ padding:8px 10px;border-radius:6px;white-space:pre-wrap;word-break:break-word}
 dl{margin:0}dt{font-size:13px;color:var(--suave);margin-top:6px}dd{margin:0}
 .hallazgo{margin:6px 0}
 .etiqueta{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-right:6px;border:1px solid}
-"""
+""" + taller.CSS
 
 
 def pagina(titulo_serie: str, titulo: str, cuerpo: str, token: str) -> bytes:
     t = quote(token)
-    nav = ('<a href="/?t=%s">Portada</a><a href="/fichas?t=%s">Personajes y lugares</a>'
-           '<a href="/costos?t=%s">Costos</a>') % (t, t, t)
+    nav = ('<a href="/?t=%s">Portada</a><a href="/temporada?t=%s">Temporada</a><a href="/hilos?t=%s">Hilos</a>'
+           '<a href="/cachetadas?t=%s">Cachetadas</a><a href="/tarjetas?t=%s">Tarjetas</a>'
+           '<a href="/fichas?t=%s">Personajes y lugares</a><a href="/costos?t=%s">Costos</a>') % ((t,) * 7)
     doc = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width,initial-scale=1">'
            '<meta name="color-scheme" content="light dark"><title>%s · %s</title><style>%s</style></head>'
@@ -314,11 +316,30 @@ class Panel:
         base = "".join("<li>%s %s</li>" % (_marca(est["archivos"][k]), e(n)) for k, n in (
             ("serie", "Ficha de la serie"), ("biblia", "Biblia"), ("escaleta", "Escaleta"),
             ("diseno_visual", "Diseño visual (personajes y lugares)")))
-        cuerpo = ('<h1>%s</h1><div class="tarjeta"><dl>%s</dl></div>'
+        taller_html = taller.bloque_portada(self.raiz, ruta_segura, self._t(), self.token)
+        cuerpo = ('<h1>%s</h1>%s<div class="tarjeta"><dl>%s</dl></div>'
                   '<h2>Avance por capítulo</h2>%s<h2>Documentos de la serie</h2>'
                   '<ul class="tarjeta" style="list-style:none">%s</ul>') % (
-            e(self.titulo(serie)), "".join(datos), tabla, base)
+            e(self.titulo(serie)), taller_html, "".join(datos), tabla, base)
         return pagina(self.titulo(serie), "Portada", cuerpo, self.token)
+
+    # ---- taller de la historia (taller.py)
+    def temporada(self) -> bytes:
+        return pagina(self.titulo(), "Temporada", taller.vista_temporada(self.raiz, ruta_segura, self._t()),
+                      self.token)
+
+    def hilos(self) -> bytes:
+        return pagina(self.titulo(), "Hilos", taller.vista_hilos(self.raiz, ruta_segura, self._t()), self.token)
+
+    def cachetadas(self) -> bytes:
+        return pagina(self.titulo(), "Cachetadas", taller.vista_cachetadas(self.raiz, ruta_segura, self._t()),
+                      self.token)
+
+    def tarjetas(self, consulta: dict) -> bytes:
+        datos = {k: (v[0] if v else "") for k, v in consulta.items() if k in ("pais", "tipo", "serie", "ver")}
+        datos["t_raw"] = self.token
+        return pagina(self.titulo(), "Tarjetas", taller.vista_tarjetas(self.raiz, ruta_segura, self._t(), datos),
+                      self.token)
 
     # ---- personajes y lugares
     def fichas(self) -> bytes:
@@ -572,6 +593,14 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._responder(200, panel.fichas())
             if ruta == "/costos":
                 return self._responder(200, panel.costos())
+            if ruta == "/temporada":
+                return self._responder(200, panel.temporada())
+            if ruta == "/hilos":
+                return self._responder(200, panel.hilos())
+            if ruta == "/cachetadas":
+                return self._responder(200, panel.cachetadas())
+            if ruta == "/tarjetas":
+                return self._responder(200, panel.tarjetas(parse_qs(partes.query)))
             if ruta.startswith("/capitulo/"):
                 cuerpo = panel.capitulo(unquote(ruta[len("/capitulo/"):]))
                 if cuerpo is None:

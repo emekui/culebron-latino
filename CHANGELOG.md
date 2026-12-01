@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.4.0 — 2026-12-02
+Taller de la historia en el panel (`panel.py` + `taller.py`), sigue siendo de solo lectura, local (127.0.0.1), con llave y sin internet.
+- **Temporada** (`/temporada`, acceso principal desde la portada): todos los capítulos de `escaleta.md` como tarjetas (Arranque, Quiere, Choca con, Giro, Subidón y Corte), con la foto `imagenes/epNN.jpg|png` si existe y el estado de guion, storyboard, prompts y revisiones; agrupados por los escalones de temporada. Una columna en celular, grilla en escritorio.
+- **Hilos** (`/hilos`): siembras y cosechas como línea de tiempo de capítulos (CSS, sin JS), con avisos de hilos sin cosecha; debajo, el ritmo de favores de la escaleta o de la biblia.
+- **Cachetadas** (`/cachetadas`): lectura automática de quién humilla, quién gana y si el Subidón es una revancha en público; avisa los capítulos sin Subidón o sin Corte.
+- **Tarjetas** (`/tarjetas`): las tarjetas de género, ambiente, mitología y mecánica del skill instalado, renderizadas y con filtro por país, por tipo y «solo las de esta serie». La portada destaca las que usa la serie según `serie.md`, `biblia.md` o su README.
+- Markdown mínimo y seguro (títulos, listas, tablas, citas, negritas) con todo el texto escapado. `culebron_lib.leer_escaleta`, `leer_tablas_md`, `leer_favores_biblia` y `personajes_biblia`.
+- Pruebas nuevas con `ejemplos/la-deuda-del-arrayan` y con la serie mínima de pruebas.
+
 ## 0.3.0 — 2026-12-01
 Correcciones a partir de la serie de ejemplo `ejemplos/la-deuda-del-arrayan/`.
 - `produccion.py plan` ya no falla sin cuadros iniciales: lista y cotiza igual con el aviso «falta el cuadro inicial» y no da la frase de confirmación; `ejecutar` sigue negándose a generar. Nueva opción `--sin-guardar`, que no escribe nada en la serie.
