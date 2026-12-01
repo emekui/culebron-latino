@@ -1,6 +1,6 @@
-# EP01 · Revisión
+# EP01 · Revisión final
 
-- Alcance: guion, storyboard y prompts EP01
+- Alcance: storyboard y prompts EP01
 - Modo: autorrevisión
-- Puntaje: 32/40
+- Puntaje: 26/30
 - Veredicto: APROBADO

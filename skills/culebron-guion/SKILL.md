@@ -44,9 +44,20 @@ Detalle completo y ejemplo en [formato-guion.md](referencias/formato-guion.md).
 - **Pocos personajes y planos cortos.** Máximo 3 o 4 personajes con texto por capítulo y 2 o 3 locaciones. Así es factible producir con IA.
 - **Para acortar**, saca primero pasillos, verificaciones repetidas y explicaciones. En el clímax conserva el estallido, la frase que remata y el gesto que cierra.
 
+## Saltos de tiempo sin texto en pantalla
+
+Un «años después» no se escribe como rótulo: el video no lleva texto incrustado. Se cuenta con imagen y sonido, y se anota con `[TRANSICIÓN]`:
+
+- **Corte por objeto o por mano:** el mismo objeto o la misma mano en el mismo lugar del cuadro, antes y después (`[TRANSICIÓN] De la mano vacía del niño, corte a la mano de Elías adulto, en el mismo lugar del cuadro.`). Es lo más barato y lo más claro con IA.
+- **Voz en off:** una línea que fija el tiempo sin explicarlo (`[VOZ EN OFF] ELÍAS: Veinticinco años guardé ese lazo.`).
+- **Cambio de luz o de vestuario:** la misma casa con otra luz, el mismo personaje con ropa de otra época, el objeto gastado.
+- Nunca un fundido de una cara de niño a una cara de adulto: es caro e inestable con IA.
+
+`[TEXTO EN PANTALLA]` solo sirve, si la serie lo permite, para un letrero o un mensaje que **existe dentro de la historia** (un cartel, un celular, una lápida), no para un rótulo de tiempo.
+
 ## Límites de contenido
 
-- Romance, deseo y conflicto físico solo entre personajes adultos. Si hay menores, su rol es familiar y protegido.
+- Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 - Ningún personaje es una persona real ni se parece a una con nombre o cargo reconocible.
 - Sin marcas comerciales: «el celular», «la bebida», «la app del banco».
 - No copies personajes, títulos ni tramas de novelas, series o películas existentes. Inspírate en los arquetipos del melodrama, no en una obra puntual.

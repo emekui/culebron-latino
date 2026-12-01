@@ -44,7 +44,7 @@ La mitología da el **qué es imposible**; el género, el **qué se siente**; el
 - **Ser central inventado** cuando la figura real es venerada: inspírate en la idea, no tomes el nombre sagrado.
 - **Nada de «salvaje», «primitivo» ni exotismo.** Los personajes de pueblos originarios son personas completas.
 - **Mitos con violencia sexual** (el Trauco y similares): solo como advertencia, nunca romance ni contenido sexual.
-- **La infancia solo como prólogo.** Romance, compromiso y matrimonio siempre entre adultos.
+- **Menores.** Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos. Compromiso y matrimonio, también solo entre adultos.
 - **El rechazo es un derecho.** La cachetada cae sobre la humillación, no sobre el «no».
 - **No copies** personajes, títulos ni tramas de obras existentes, ni uses personas reales.
 

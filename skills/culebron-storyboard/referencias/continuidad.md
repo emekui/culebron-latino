@@ -15,7 +15,7 @@ Cada ficha de `diseno-visual.md` separa lo que nunca cambia de lo que cambia por
 - Un cambio que dura varias escenas o necesita imagen propia (la protagonista se pone el vestido rojo para la fiesta) se vuelve una ficha de **Vestuario** aparte: `Valentina — vestido de la fiesta`.
 - Un cambio chico que dura un par de planos (hombro mojado, labio partido) se anota en el estado, con escena de inicio y de fin.
 - Una herida de fin de capítulo sigue en el siguiente salvo que el guion diga que sanó.
-- Flashbacks y sueños pueden romper la continuidad, pero se marcan: «flashback, 10 años antes, ficha Valentina — adolescente» (si el flashback muestra a un menor, nada romántico ni violento en cuadro).
+- Flashbacks y sueños pueden romper la continuidad, pero se marcan: «flashback, 10 años antes, ficha Valentina — adolescente» (si muestra a un menor, vale la regla de toda la serie: un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.)
 
 ## 2. Escribir rasgos que el modelo pueda dibujar
 

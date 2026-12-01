@@ -75,7 +75,7 @@ Lee primero `la-deuda-sobrenatural.md`.
 - Mostrar trances o ceremonias como espectáculo o efecto especial.
 - La Sayona o el Silbón como romance: son castigo.
 - Usar la situación política o económica como decorado fácil.
-- Romance con menores: la infancia solo como prólogo del rescate.
+- Romper la regla de menores. Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 
 ## Producción barata con IA
 

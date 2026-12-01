@@ -21,7 +21,7 @@ Antes de escribir, confirma (o asume y anota): país y ciudad, número de capít
 
 1. **Premisa en una frase.** Protagonista + lo que quiere ya + quién o qué lo frena + qué le cuesta + qué ve el público en cada capítulo. Lee `referencias/premisa-y-personajes.md`.
 2. **Elige el género.** Abre `tarjetas/README.md`, carga **1 tarjeta principal** y, si hace falta, **1 secundaria**. Nunca más.
-3. **Aterriza el lugar.** Carga **1 tarjeta de ambiente** de `ambientes/` (país o región: fundo del sur, norte minero, eje cafetero, llano, hacienda…). Ciudad, barrio, oficios, clases sociales, modo de hablar: lee `referencias/adaptacion-local.md`. Opcional: suma **1 tarjeta de mitología** de `mitologia/` (deuda sobrenatural, leyendas locales) si la serie lleva un toque fantástico.
+3. **Aterriza el lugar.** Carga **1 tarjeta de ambiente** de `ambientes/` (país o región: fundo del sur, norte minero, eje cafetero, llano, hacienda…). Ciudad, barrio, oficios, clases sociales, modo de hablar: lee `referencias/adaptacion-local.md`. Opcional, si la serie lleva un toque fantástico: suma **la mecánica de la deuda** (`mitologia/la-deuda-sobrenatural.md`) **+ 1 tarjeta regional** de `mitologia/` (Chiloé y sur de Chile, México, Colombia, Venezuela).
 4. **Arma el reparto y la red de presiones.** Cada relación en dos sentidos: qué necesita A de B y qué le teme B a A.
 5. **Diseña la escalera de la temporada.** Primer triunfo temprano, escalones de presión, secretos con fecha de explosión, final. Lee `referencias/arquitectura-de-capitulos.md`.
 6. **Escribe la escaleta capítulo a capítulo.** Gancho, subidón y corte de cada uno. Lee `mecanica/la-mecanica-china.md` y `referencias/ganchos-y-subidones.md`.
@@ -32,7 +32,7 @@ Antes de escribir, confirma (o asume y anota): país y ciudad, número de capít
 **`biblia.md`**
 - Título provisional, logline (premisa en una frase), tono, país y ciudad, formato (capítulos × segundos).
 - Lo que el público viene a ver: la emoción principal y cómo se paga en cada capítulo.
-- Personajes: nombre, edad (todos adultos si hay romance), oficio, qué quiere, qué no transa, su arma, su punto ciego, su secreto.
+- Personajes: nombre, edad (con la regla de menores del final), oficio, qué quiere, qué no transa, su arma, su punto ciego, su secreto.
 - Mapa de relaciones en dos sentidos.
 - Tabla de secretos: qué es verdad, quién lo sabe, quién no, cuándo lo sabe el público, en qué capítulo explota.
 - Lugares fijos (de 3 a 5, reutilizables) y objetos clave (la carta, el anillo, el acta).
@@ -63,7 +63,7 @@ Al final de la escaleta: tabla de siembras y cosechas, y marcas de capítulos de
 | Tipos de gancho, subidón, cachetada, giro, corte | `referencias/ganchos-y-subidones.md` |
 | Llevar la trama a una ciudad concreta | `referencias/adaptacion-local.md` |
 | Paisaje, oficios y habla de una región | 1 tarjeta de `ambientes/` |
-| Toque sobrenatural o leyenda local (opcional) | 1 tarjeta de `mitologia/` |
+| Toque sobrenatural o leyenda local (opcional) | La mecánica de la deuda (`mitologia/la-deuda-sobrenatural.md`) + 1 tarjeta regional de `mitologia/` |
 | La mecánica de ritmo del short-drama chino, al armar la escaleta | `mecanica/la-mecanica-china.md` |
 | Sabor del género, escenas clásicas, ahorro en producción | `tarjetas/README.md` y 1 o 2 tarjetas |
 
@@ -75,7 +75,8 @@ Al final de la escaleta: tabla de siembras y cosechas, y marcas de capítulos de
 - ¿Los secretos tienen pistas sembradas antes de explotar?
 - ¿El villano tiene un interés real y no solo maldad?
 - ¿Ningún personaje, título o frase sale de una telenovela existente? ¿Ninguna persona real, ninguna marca?
-- ¿Diálogos sin garabatos ni burlas a grupos? ¿Romance solo entre adultos?
+- ¿Diálogos sin garabatos ni burlas a grupos?
+- ¿Se cumple la regla de menores? Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 - ¿Los lugares caben en 3 a 5 sets reutilizables?
 
 No escribas escenas con diálogo completo ni prompts de imagen o video: eso le toca a otros pasos de Culebrón Latino.

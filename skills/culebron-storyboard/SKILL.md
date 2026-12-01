@@ -24,7 +24,9 @@ Antes de partir, confirma o asume y anota: país y época, formato (9:16 vertica
 4. **Voz.** Cada personaje que habla lleva voz y acento en su ficha. Lee `referencias/voces.md`.
 5. **Planos.** Escena por escena, de 1,5 a 5 s por plano, casi todo en primer plano de caras. Cada plano con una sola acción que termina en algo visible. Lee `referencias/planos.md`.
 6. **Escenas fuertes.** Humillación, cachetada, revelación y reencuentro siguen los bloqueos de `referencias/planos.md`; el golpe y la reacción van en planos separados.
-7. **Cierre.** Suma de duraciones contra el objetivo, lista de fichas nuevas y dudas para el autor al final del storyboard.
+7. **Saltos de tiempo.** Un «años después» se filma, no se escribe: corte por objeto o mano en el mismo lugar del cuadro, voz en off, cambio de luz o de vestuario. Sin rótulo incrustado; `[TEXTO EN PANTALLA]` solo para un letrero o mensaje que existe en la historia, si la serie lo permite.
+8. **Planos cortos y costo.** Los proveedores cobran un mínimo por video (Seedance 3 s, Kling 5 s). Prefiere tomas de 4 a 6 s con el movimiento dentro; agrupa en una sola generación los planos muy cortos que comparten cuadro, o genera el mínimo y recorta en la edición. Reglas de ahorro en `referencias/planos.md`.
+9. **Resumen del capítulo.** Al final del storyboard, bajo `## Resumen del capítulo`: suma de duraciones contra el objetivo, fichas nuevas, planos cortos agrupados y dudas para el autor.
 
 ## Entregables
 
@@ -37,7 +39,7 @@ Antes de partir, confirma o asume y anota: país y época, formato (9:16 vertica
 ## Personaje · Valentina Rojas
 - Rasgos fijos: mujer de 29 años, rostro ovalado, cejas rectas y gruesas, lunar pequeño bajo el ojo izquierdo, pelo castaño oscuro ondulado hasta los hombros, 1,62 m, hombros rectos.
 - Voz: mezzo cálida, habla rápido y corta las frases cuando se enoja; acento chileno urbano suave.
-- Estado EP01: ESC01–ESC03 uniforme de mesera; ESC04 rímel corrido en el ojo derecho.
+- Estado EP01: EP01-E01 a EP01-E03 uniforme de mesera; EP01-E04 rímel corrido en el ojo derecho.
 - Frase de continuidad: `29-year-old Latina woman, oval face, straight thick eyebrows, small mole under her left eye, dark brown wavy shoulder-length hair`
 
 ## Vestuario · Valentina — uniforme de mesera
@@ -49,21 +51,39 @@ Antes de partir, confirma o asume y anota: país y época, formato (9:16 vertica
 
 ```markdown
 ## P01-07 · La cachetada
-- Escena: ESC03 · Salón del restaurante, noche
+- Escena: EP01-E03 · Salón del restaurante, noche
 - Duración: 2 s
 - Tamaño: primer plano de Valentina · Ángulo: frontal, altura de ojos · Movimiento: fijo
 - Acción con fin: la mano de Doña Mercedes entra desde cuadro derecho y le golpea la mejilla; Valentina gira la cara hacia cuadro izquierdo y queda quieta, la mano en la mejilla.
 - Luz: lámpara cálida colgante arriba a la derecha, mitad izquierda de la cara en sombra.
 - Continuidad: Personaje Valentina + Vestuario uniforme de mesera; rímel aún intacto.
 - Sonido: golpe seco; murmullo del salón se corta.
+
+## P01-08 · La mano en la mejilla
+- Escena: EP01-E03 · Salón del restaurante, noche
+- Duración: 2 s
+- Tamaño: detalle · Ángulo: frontal · Movimiento: fijo
+- Acción con fin: la mano de Valentina sube a la mejilla y queda quieta.
+- Luz: lámpara cálida colgante arriba a la derecha.
+- En cuadro: mano de Valentina
+- Continuidad: Vestuario Valentina uniforme de mesera (manga).
+- Sonido: silencio.
+
+## Resumen del capítulo
+- Duración total: 78 s, dentro de 60 a 90 s.
+- Fichas nuevas: Vestuario Valentina — uniforme de mesera.
+- Planos cortos: P01-07 y P01-08 duran 2 s y no comparten cuadro; se generan de 3 s y se recortan en la edición.
+- Dudas para el autor: ninguna.
 ```
+
+Los planos de solo manos (u otra parte del cuerpo) llevan `En cuadro: manos de Valentina` (o `Personajes: Valentina (solo manos)`): no piden frase de cara, pero sí la `Frase de manos` de la ficha si la tiene y la frase del vestuario citado en `Continuidad:`.
 
 ## Reglas que no se negocian
 
 - Ningún rostro puede parecerse a una persona real (actor, político, influencer, vecina). Rasgos inventados y combinados; nunca «parecida a…».
-- Romance, deseo y conflicto físico solo entre adultos, y se nota en cuadro (edad escrita en cada ficha).
+- Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos. La edad va escrita en cada ficha.
 - Sin marcas, logos ni nombres comerciales: placas, envases y letreros van lisos o con nombres inventados.
-- Sin subtítulos incrustados: cada red los pone. Texto en pantalla solo si es parte de la historia (un mensaje en el celular) y con la redacción exacta del guion.
+- Sin subtítulos ni rótulos incrustados: cada red pone los subtítulos y los saltos de tiempo se cuentan con imagen. Texto en pantalla solo si es parte de la historia (un mensaje en el celular, un letrero) y con la redacción exacta del guion.
 - El storyboard no cambia diálogos ni hechos del guion. Si un plano no cabe en su duración, se propone partirlo o se devuelve al guionista.
 
 ## Revisión antes de entregar
@@ -74,6 +94,9 @@ Antes de partir, confirma o asume y anota: país y época, formato (9:16 vertica
 - [ ] Toda persona en cuadro cita su ficha y su frase de continuidad.
 - [ ] La luz de una escena viene siempre del mismo lado.
 - [ ] La suma de duraciones queda dentro de 60 a 90 s (o del objetivo del autor).
+- [ ] Los planos de solo manos dicen `En cuadro: manos de …`.
+- [ ] Los planos muy cortos que comparten cuadro están agrupados o marcados para recortar en la edición.
+- [ ] El storyboard cierra con `## Resumen del capítulo`.
 
 Siguiente paso: `culebron-prompts` toma cada plano y escribe su prompt de imagen y de video.
 

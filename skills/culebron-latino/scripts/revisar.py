@@ -39,6 +39,17 @@ def _espacios(texto: str) -> str:
     return re.sub(r"\s+", " ", texto or "").strip()
 
 
+def _sin_ficha(nombre, personajes) -> str:
+    """Motivo por el que un nombre no se resuelve a una ficha ('' si se resuelve)."""
+    c = cl.candidatos_personaje(nombre, personajes)
+    if len(c) == 1:
+        return ""
+    if c:
+        return "«%s» es ambiguo: puede ser %s. Usa el nombre completo o agrega un Alias en la ficha." % (
+            nombre, " o ".join(c))
+    return "«%s» no tiene ficha en diseno-visual.md." % nombre
+
+
 def revisar(raiz: str, capitulo: str = None) -> list:
     raiz = os.path.abspath(raiz)
     rv = Revision(raiz)
@@ -112,10 +123,11 @@ def _revisar_capitulo(rv: Revision, raiz, cap, dv, minimo, maximo):
                     rv.add(ERROR, r_guion, ln["linea"], "marca-desconocida",
                            "Marca desconocida «[%s]». Válidas: %s." % (ln["marca"], ", ".join(
                                "[%s]" % x for x in cl.MARCAS_CONOCIDAS)))
-                if dv is not None and ln["tipo"] == "dialogo" and ln["personaje"] and \
-                        cl.resolver_personaje(ln["personaje"], dv["personajes"]) is None:
-                    rv.add(AVISO, r_guion, ln["linea"], "personaje-sin-ficha",
-                           "%s habla pero no tiene ficha en diseno-visual.md." % ln["personaje"])
+                if dv is not None and ln["tipo"] == "dialogo" and ln["personaje"]:
+                    motivo = _sin_ficha(ln["personaje"], dv["personajes"])
+                    if motivo:
+                        rv.add(AVISO, r_guion, ln["linea"], "personaje-sin-ficha",
+                               "%s habla, pero %s" % (ln["personaje"], motivo))
     elif sb is not None or pr is not None:
         rv.add(AVISO, r_guion, None, "falta-guion", "Hay storyboard o prompts pero no guion.md en %s." % cap)
 
@@ -155,11 +167,11 @@ def _revisar_capitulo(rv: Revision, raiz, cap, dv, minimo, maximo):
                                p["id"], cl.formato_num(p["duracion"]), cl.formato_num(cl.PLANO_MIN),
                                cl.formato_num(cl.PLANO_MAX)))
             if dv is not None:
-                for nombre in p["personajes"]:
-                    if cl.resolver_personaje(nombre, dv["personajes"]) is None:
-                        rv.add(ERROR, r_sb, lc.get("personajes", lc.get("continuidad", p["linea"])),
-                               "personaje-sin-ficha",
-                               "%s: el personaje «%s» no tiene ficha en diseno-visual.md." % (p["id"], nombre))
+                linea_p = lc.get("en_cuadro", lc.get("personajes", lc.get("continuidad", p["linea"])))
+                for nombre in p["personajes"] + [x["personaje"] for x in p["partes"]]:
+                    motivo = _sin_ficha(nombre, dv["personajes"])
+                    if motivo:
+                        rv.add(ERROR, r_sb, linea_p, "personaje-sin-ficha", "%s: %s" % (p["id"], motivo))
         if guion is not None:
             for ident, esc in escenas.items():
                 if ident not in con_planos:
@@ -196,6 +208,14 @@ def _revisar_capitulo(rv: Revision, raiz, cap, dv, minimo, maximo):
             if sb is not None and b["id"] not in planos:
                 rv.add(ERROR, r_pr, b["linea"], "bloque-sin-plano",
                        "El bloque %s no existe en storyboard.md." % b["id"])
+            if b["proveedor"] and b["proveedor"] not in cl.PROVEEDORES:
+                rv.add(ERROR, r_pr, b["linea"], "proveedor",
+                       "%s: proveedor «%s» desconocido; usa %s." % (
+                           b["id"], b["proveedor_original"], ", ".join(cl.PROVEEDORES)))
+            if b["modelo"] and not cl.RE_MODELO.match(b["modelo"]):
+                rv.add(ERROR, r_pr, b["linea"], "modelo",
+                       "%s: «Modelo: %s» no es un ID de modelo (letras, números, punto, guion). "
+                       "Para elegir proveedor usa «Proveedor:»." % (b["id"], b["modelo"]))
         if sb is not None:
             for pid, p in planos.items():
                 b = bloques.get(pid)
@@ -221,6 +241,25 @@ def _revisar_capitulo(rv: Revision, raiz, cap, dv, minimo, maximo):
                     if frase not in texto:
                         rv.add(ERROR, r_pr, b["linea"], "frase-continuidad",
                                "%s: falta la frase de continuidad de %s, literal, en el %s." % (pid, clave, donde))
+                # planos de solo manos (o de otra parte del cuerpo): sin frase de cara,
+                # pero con la frase de manos de la ficha y la de cada vestuario citado
+                con_cara = {cl.resolver_personaje(n, dv["personajes"]) for n in p["personajes"]}
+                solo_partes = []
+                for x in p["partes"]:
+                    clave = cl.resolver_personaje(x["personaje"], dv["personajes"])
+                    if clave and clave not in con_cara and clave not in solo_partes:
+                        solo_partes.append(clave)
+                for clave in solo_partes:
+                    frase = _espacios(dv["personajes"][clave].get("frase_manos"))
+                    if frase and frase not in texto:
+                        rv.add(ERROR, r_pr, b["linea"], "frase-manos",
+                               "%s: falta la frase de manos de %s, literal, en el %s." % (pid, clave, donde))
+                if solo_partes:
+                    for clave in cl.vestuarios_citados(p["continuidad"], dv["vestuarios"]):
+                        frase = _espacios(dv["vestuarios"][clave]["frase_continuidad"])
+                        if frase and frase not in texto:
+                            rv.add(ERROR, r_pr, b["linea"], "frase-vestuario",
+                                   "%s: falta la frase del vestuario «%s», literal, en el %s." % (pid, clave, donde))
 
 
 def _texto(hallazgos, raiz) -> str:

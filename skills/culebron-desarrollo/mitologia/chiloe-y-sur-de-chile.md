@@ -92,7 +92,7 @@ La premisa del dueño de este skill: **un niño rescata a un ser del bosque o de
 - Usar nombres sagrados (ngen, Huenteao) como personajes de trama romántica o de villanía.
 - El Trauco como galán o cualquier contenido sexual a partir de ese mito.
 - Mostrar a los chilotes como ingenuos o atrasados: son gente que sabe vivir con el mar.
-- Romance o pacto matrimonial con niños: la infancia es solo prólogo.
+- Romper la regla de menores. Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos. Tampoco hay pacto matrimonial con un niño.
 - Inventar rituales y presentarlos como reales.
 - Paisaje de postal sin trabajo: el mar se trabaja, no solo se mira.
 

@@ -21,6 +21,20 @@ Todo generador cobra por intento, y en microdrama los intentos se multiplican (u
 - Anota los intentos reales y ajusta la previsión del siguiente capítulo.
 - Si un plano falla tres veces, no sigas pagando: vuelve al storyboard y simplifícalo.
 
+### Reglas de ahorro
+
+Cada proveedor cobra un mínimo por video: **Seedance, 3 s** (un plano de 1,5 s se cobra como 3 s); **Kling, 5 s** (o 10). `produccion.py plan` muestra «segundos cobrados vs. segundos útiles» para ver lo que se pierde.
+
+1. **Menos planos y más largos.** Tomas de 4 a 6 s con el movimiento de cámara dentro, en vez de muchos planos de 2 s.
+2. **Borradores en 480p.** Se prueba en baja resolución (`Resolución de video: 480p` en `serie.md`) y solo lo aprobado pasa a 720p.
+3. **Reutiliza los planos de ambiente entre capítulos**: se generan una vez y se usan de nuevo.
+4. **Fotos con movimiento** (zoom o paneo en la edición) para paisaje, objetos y transiciones: no se genera video.
+5. **Planos cortos del mismo cuadro, juntos**: se generan en una sola toma y se cortan en la edición; si no comparten cuadro, se genera el mínimo y se recorta.
+
+### Proveedor por plano
+
+En `prompts.md`, `- Proveedor: seedance | kling-api | kling-mcp` elige el proveedor de cada plano y manda sobre `Producción:` de `serie.md`; `- Modelo:` fija el ID exacto del modelo para ese plano. La regla: **planos con cara realista → Kling; planos sin cara → pueden ir a Seedance.** `produccion.py plan` agrupa la cola por proveedor.
+
 ## 1. Kling
 
 - **Estructura que responde bien:** cuatro bloques.
@@ -45,9 +59,10 @@ Todo generador cobra por intento, y en microdrama los intentos se multiplican (u
 - **Estructura:** narración en orden de causa a efecto; para varias tomas, tramos con tiempo (`Shot 1 [0:00–0:02]: ...`). Las referencias se nombran con las etiquetas de la plataforma (por ejemplo `@image1`); revisa la sintaxis exacta en su documentación y no la mezcles con la de otros modelos.
 - **Cuadro inicial vs. referencias:** si el primer cuadro debe quedar exacto, usa el modo de cuadro inicial. En el modo de referencias el primer cuadro es una guía, no un candado.
 - **Pantallas de celular:** tiende a poner las notificaciones flotando en el aire. Escribe que aparecen solo en la superficie de la pantalla; los números importantes se montan en edición.
+- **Cobra mínimo 3 s por video.** Un plano de 1,5 o 2 s se genera de 3 s y se recorta en la edición, o se agrupa con otro del mismo cuadro.
 - **Límite comprobado — caras fotorrealistas:** BytePlus **rechaza como imagen de entrada las caras fotorrealistas que podrían ser de personas reales** (error `PrivacyInformation`). Esto pasa aunque la cara la haya generado una IA. En la práctica:
   - Sirve muy bien para **planos sin rostro**: manos, objetos, espaldas, siluetas, lugares, multitudes lejanas, insertos.
-  - Los **personajes con cara** se animan en otro modelo, o se usan avatares con licencia que la plataforma acepte, o un estilo no fotorrealista (animado, ilustrado).
+  - Los **personajes con cara** van con `- Proveedor: kling-api` (o `kling-mcp`) en su bloque, o se animan en otro modelo, o se usan avatares con licencia que la plataforma acepte, o un estilo no fotorrealista (animado, ilustrado).
   - Prueba con una sola imagen antes de planificar un capítulo entero sobre este modelo.
 - Con varias tomas en una generación, las últimas palabras de una toma pueden filtrarse a la siguiente y las reacciones mudas a veces quedan congeladas. Las reacciones importantes, mejor en generaciones separadas.
 

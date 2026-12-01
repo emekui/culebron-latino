@@ -8,7 +8,7 @@ Cada tarjeta da el sabor de un género: qué conflicto lo mueve, qué personajes
 2. **Como máximo 1 secundaria**, solo para tomar una o dos escenas o un sabor. Si dudas entre tres, la premisa aún no está clara: vuelve a `referencias/premisa-y-personajes.md`.
 3. **La tarjeta no manda.** La premisa, el final y el tono que decidió el autor están por encima. Las escenas de la tarjeta son opciones, no una lista para marcar.
 4. **No copies.** Los personajes tipo son patrones. Inventa nombres, oficios y lugares propios; nunca tomes personajes, títulos ni frases de telenovelas existentes.
-5. **Adultos.** Todo romance y todo conflicto de pareja ocurre entre adultos.
+5. **Menores.** Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 6. **Junta con el ambiente.** La tarjeta de género dice *qué pasa*; la de `ambientes/` dice *dónde y cómo se habla*.
 
 ## Telenovela clásica (el corazón)

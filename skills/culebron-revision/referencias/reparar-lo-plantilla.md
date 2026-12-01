@@ -33,9 +33,9 @@ El revisor señala el problema y la dirección. **No escribe la escena ni impone
 ```markdown
 ## Menor · REV-004 · Dos crisis resueltas por el mismo salvador
 - Dónde: guion.md / EP01-E03 y EP01-E05
-- Evidencia: en E03 «Entra el abogado con el papel»; en E05 «Entra el abogado con la grabación».
+- Evidencia: en EP01-E03 «Entra el abogado con el papel»; en EP01-E05 «Entra el abogado con la grabación».
 - Efecto: en la segunda, el público ya sabe que viene el abogado; se pierde la tensión.
-- Cambio pedido: que en E05 la salida venga de algo que Rosa ya tiene o ya sabe. Mantener el corte final.
+- Cambio pedido: que en EP01-E05 la salida venga de algo que Rosa ya tiene o ya sabe. Mantener el corte final.
 - Devolver a: culebron-guion
 ```
 

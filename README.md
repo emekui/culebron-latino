@@ -17,7 +17,7 @@ De la idea al guion, del guion al storyboard y del storyboard a los prompts de i
 | [`culebron-guion`](skills/culebron-guion/SKILL.md) | Escribe y pule el guion de cada capítulo | `capitulos/EP01/guion.md` |
 | [`culebron-storyboard`](skills/culebron-storyboard/SKILL.md) | Diseño visual fijo de personajes y lugares, y lista de planos | `diseno-visual.md`, `capitulos/EP01/storyboard.md` |
 | [`culebron-prompts`](skills/culebron-prompts/SKILL.md) | Prompts de imagen y video, sin amarrarse a un proveedor | `capitulos/EP01/prompts.md` |
-| [`culebron-revision`](skills/culebron-revision/SKILL.md) | Revisión independiente antes de gastar en producción | `capitulos/EP01/revision.md` |
+| [`culebron-revision`](skills/culebron-revision/SKILL.md) | Revisión independiente del guion y, antes de gastar, del storyboard y los prompts | `capitulos/EP01/revision-guion.md`, `capitulos/EP01/revision.md` |
 
 **La mecánica china, con alma latina.** El skill destila qué hace adictivo un short-drama chino (el subidón, «la cachetada», el giro, el humilde que resulta poderoso, el cierre que corta antes de la reacción) y lo lleva a **ambientes reales de cada país**: el fundo del sur de Chile con su patrón y su peón, el norte minero con turnos de 14×14, la finca del eje cafetero, el hato llanero, la hacienda mexicana, Caracas del este y del oeste, y otros más.
 
@@ -47,7 +47,7 @@ cp -r culebron-latino/skills/* ~/.claude/skills/
 
 Reinicia Claude Code y pídele, por ejemplo: *«Armemos un culebrón de 10 capítulos sobre una garzona humillada que vuelve como dueña del restaurante.»*
 
-## Herramientas (versión 0.2)
+## Herramientas (versión 0.3)
 
 Scripts en `skills/culebron-latino/scripts/`, en Python 3.9+ y solo con la biblioteca estándar, así que no hay que instalar nada:
 
@@ -56,20 +56,41 @@ Scripts en `skills/culebron-latino/scripts/`, en Python 3.9+ y solo con la bibli
 | `panel.py` | **Panel web local** para la persona que dirige la serie: avance por capítulo, fichas de personajes con su foto, guion y planos con sus prompts, y lo gastado por proveedor. Solo corre en tu computador (127.0.0.1), con clave en la URL, y solo muestra: no modifica nada. |
 | `revisar.py` | Revisa que todo calce entre documentos antes de gastar: personajes sin ficha, planos sin prompt, IDs repetidos y frases de continuidad que faltan. |
 | `duracion.py` | Estima cuántos segundos dura un capítulo y avisa si se pasa del objetivo o se queda corto. |
-| `produccion.py` | Genera los videos con **Seedance** (BytePlus internacional) o **Kling por API**. Primero muestra la lista de trabajos con el costo estimado, y solo genera después de que escribes `CONFIRMO <código>`. Lleva un registro de todo lo generado y rechazado. |
+| `produccion.py` | Genera los videos con **Seedance** (BytePlus internacional) o **Kling por API**, eligiendo el proveedor plano por plano (`- Proveedor:` en `prompts.md`). Primero muestra la lista de trabajos por proveedor, el costo estimado y los segundos cobrados contra los útiles, aunque falten los cuadros iniciales (`--sin-guardar` no escribe nada), y solo genera después de que escribes `CONFIRMO <código>`. Lleva un registro de todo lo generado y rechazado. |
 
-**Kling por MCP:** si usas el conector de Kling en Claude, en `serie.md` pon `Producción: kling-mcp` y Claude genera con el conector siguiendo el mismo flujo de confirmación y registro. Ver `skills/culebron-prompts/referencias/kling-mcp.md`.
+**Kling por MCP:** si usas el conector de Kling en Claude, en `serie.md` pon `Producción: kling-mcp` (o `- Proveedor: kling-mcp` en los planos que quieras) y Claude genera con el conector siguiendo el mismo flujo de confirmación y registro. Ver `skills/culebron-prompts/referencias/kling-mcp.md`.
 
 **Llaves:** solo por variables de entorno (`BYTEPLUS_ARK_API_KEY`; `KLING_ACCESS_KEY` y `KLING_SECRET_KEY`). Nunca se imprimen ni se guardan en archivos. El script solo se conecta a los dominios oficiales de cada proveedor.
 
 > La conexión con la **API de Kling** es experimental: Kling cambió su forma de autenticar y todavía no se prueba con llaves reales. Si recibes un error 401, abre un issue. La conexión con Seedance está probada con la API real (1-dic-2026).
 
+## Gastar menos en video
+
+Los proveedores cobran un mínimo por video (Seedance 3 s, Kling 5 s), así que muchos planos cortos salen caros. Las reglas de ahorro, en `culebron-storyboard/referencias/planos.md` y `culebron-prompts/referencias/modelos.md`:
+
+1. **Menos planos y más largos**: tomas de 4 a 6 s con el movimiento de cámara dentro, en vez de muchos planos de 2 s.
+2. **Borradores en 480p**: solo lo aprobado pasa a 720p.
+3. **Reutilizar los planos de ambiente** entre capítulos.
+4. **Fotos con movimiento** (zoom o paneo en la edición) para paisaje, objetos y transiciones.
+
+`produccion.py plan` muestra «segundos cobrados vs. segundos útiles» para ver lo que se pierde por los mínimos.
+
+## Ejemplo
+
+En [`ejemplos/la-deuda-del-arrayan/`](ejemplos/la-deuda-del-arrayan/) hay una serie original hecha de punta a punta con el skill: un microdrama ambientado en Chiloé, con biblia, escaleta, diseño visual y el capítulo 1 completo (guion, revisión del guion, storyboard de 36 planos, prompts con proveedor por plano y revisión final). Sirve para ver cada formato y para probar los scripts:
+
+```bash
+python3 skills/culebron-latino/scripts/revisar.py ejemplos/la-deuda-del-arrayan --capitulo EP01
+python3 skills/culebron-latino/scripts/panel.py ejemplos/la-deuda-del-arrayan
+python3 skills/culebron-latino/scripts/produccion.py plan ejemplos/la-deuda-del-arrayan --capitulo EP01 --sin-guardar
+```
+
 ## Reglas que el skill respeta siempre
 
 - Ningún personaje ni rostro puede parecerse a una persona real.
-- Romance, violencia y conflicto, solo entre adultos.
+- Un menor puede protagonizar un prólogo de infancia (rescate, juego, aventura), siempre protegido, sin violencia gráfica contra él y nunca en romance ni con contenido sexual. Todo romance y conflicto de pareja es entre adultos.
 - No se copian personajes, títulos ni tramas de obras existentes: se usan los patrones universales del género.
-- Sin subtítulos incrustados en el video: cada red pone los suyos.
+- Sin subtítulos ni rótulos incrustados en el video: cada red pone los suyos, y los saltos de tiempo se cuentan con imagen.
 
 ## Colabora
 

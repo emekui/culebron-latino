@@ -156,10 +156,16 @@ class TestPlan(Base):
         h3, _ = self.plan("--proveedor", "kling-api")
         self.assertNotEqual(h, h3)
 
-    def test_falta_cuadro_se_omite(self):
+    def test_falta_cuadro_se_lista_y_se_cotiza(self):
         codigo, out = _correr(["plan", self.raiz, "--capitulo", "EP01"])
-        self.assertEqual(codigo, 0)
-        self.assertIn("P01-04  OMITIDO", out)
+        self.assertEqual(codigo, 0, out)
+        self.assertIn("P01-04  imagen a video", out)
+        self.assertIn("[FALTA EL CUADRO INICIAL]", out)
+        self.assertIn("falta el cuadro inicial de 3 planos (P01-04, P01-05, P01-06)", out)
+        self.assertIn("Total estimado: US$ 2,85 (6 videos, 19 s cobrados)", out)
+        self.assertIn("Segundos cobrados vs. segundos útiles: 19 s cobrados, 17 s útiles (2 s se pierden", out)
+        self.assertNotIn("CONFIRMO", out)
+        self.assertNotIn("OMITIDO", out)
 
     def test_precio_de_serie_md(self):
         with open(os.path.join(self.raiz, "serie.md"), "a", encoding="utf-8") as f:
@@ -358,6 +364,113 @@ class TestSeguridad(Base):
         codigo, _ = _correr(["registrar", self.raiz, "--capitulo", "EP01", "--plano", "P01-04", "--estado", "ok",
                              "--archivo", "../fuera.mp4"])
         self.assertEqual(codigo, 1)
+
+
+class TestSinCuadros(Base):
+    """1: plan no falla sin cuadros, --sin-guardar no escribe y ejecutar se niega."""
+
+    def setUp(self):
+        super().setUp()
+        shutil.rmtree(os.path.join(self.raiz, "produccion"))
+
+    def test_plan_sin_ningun_cuadro(self):
+        codigo, out = _correr(["plan", self.raiz, "--capitulo", "EP01"])
+        self.assertEqual(codigo, 0, out)
+        for plano in ("P01-01", "P01-06"):
+            self.assertIn(plano, out)
+        self.assertIn("falta el cuadro inicial de 6 planos", out)
+        self.assertIn("Total estimado", out)
+
+    def test_sin_guardar_no_escribe_nada(self):
+        antes = sorted(os.listdir(self.raiz))
+        codigo, out = _correr(["plan", self.raiz, "--capitulo", "EP01", "--sin-guardar"])
+        self.assertEqual(codigo, 0, out)
+        self.assertIn("No se guardó nada", out)
+        self.assertIn("Total estimado", out)
+        self.assertEqual(sorted(os.listdir(self.raiz)), antes)
+        self.assertFalse(os.path.exists(os.path.join(self.raiz, "produccion")))
+
+    def test_ejecutar_se_niega_sin_cuadros(self):
+        codigo, out = _correr(["plan", self.raiz, "--capitulo", "EP01"])
+        h = [f for f in os.listdir(os.path.join(self.raiz, "produccion"))][0][5:15]
+        falso = Falso(seedance_ok())
+        codigo, out = self.ejecutar(h, falso)
+        self.assertEqual(codigo, 1)
+        self.assertIn("Falta el cuadro inicial", out)
+        self.assertEqual(falso.pedidos, [])
+        self.assertEqual(self.registro(), [])
+
+
+class TestProveedorPorPlano(Base):
+    """2: «- Proveedor:» de prompts.md manda sobre serie.md; --proveedor fuerza todo."""
+
+    def poner(self, plano, *lineas):
+        ruta = os.path.join(self.raiz, "capitulos", "EP01", "prompts.md")
+        with open(ruta, encoding="utf-8") as f:
+            texto = f.read()
+        marca = "## %s · " % plano
+        i = texto.index(marca)
+        fin = texto.index("\n", texto.index("- Duración:", i))
+        texto = texto[:fin + 1] + "".join(l + "\n" for l in lineas) + texto[fin + 1:]
+        with open(ruta, "w", encoding="utf-8") as f:
+            f.write(texto)
+
+    def leer_plan(self, h):
+        with open(os.path.join(self.raiz, "produccion", "plan-%s.json" % h), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_agrupa_por_proveedor(self):
+        with open(os.path.join(self.raiz, "serie.md"), "a", encoding="utf-8") as f:
+            f.write("- Producción: seedance\n")
+        self.poner("P01-02", "- Proveedor: kling-api")
+        h, out = self.plan()
+        plan = self.leer_plan(h)
+        self.assertEqual([t["proveedor"] for t in plan["trabajos"]], ["seedance", "kling-api", "seedance"])
+        self.assertEqual(list(plan["proveedores"]), ["seedance", "kling-api"])
+        self.assertIn("Subtotal seedance", out)
+        self.assertIn("Subtotal kling-api: US$ 0,50 (1 video, 5 s cobrados)", out)
+        self.assertLess(out.index("Proveedor: seedance"), out.index("Proveedor: kling-api"))
+        # --proveedor fuerza todo el plan
+        h2, _ = self.plan("--proveedor", "seedance")
+        self.assertEqual({t["proveedor"] for t in self.leer_plan(h2)["trabajos"]}, {"seedance"})
+
+    def test_modelo_por_plano(self):
+        self.poner("P01-03", "- Proveedor: Kling API", "- Modelo: kling-2.1-master")
+        h, _ = self.plan()
+        t = self.leer_plan(h)["trabajos"][2]
+        self.assertEqual((t["proveedor"], t["modelo"]), ("kling-api", "kling-2.1-master"))
+
+    def test_proveedor_desconocido(self):
+        self.poner("P01-01", "- Proveedor: sora")
+        codigo, out = _correr(["plan", self.raiz, "--capitulo", "EP01", "--planos", "P01-01"])
+        self.assertEqual(codigo, 1)
+        self.assertIn("proveedor «sora» desconocido", out)
+
+    def test_ejecutar_mixto(self):
+        self.poner("P01-02", "- Proveedor: kling-api")
+        self.poner("P01-03", "- Proveedor: kling-mcp")
+        h, out = self.plan()
+        url = "https://p2-kling.klingai.com/kcdn/v.mp4"
+
+        def k_post(req):
+            if req.get_method() == "POST" and "klingai.com" in req.full_url:
+                return 200, {"code": 0, "data": {"id": "k-1"}}
+
+        def k_get(req):
+            if req.get_method() == "GET" and "/tasks?task_ids=" in req.full_url:
+                return 200, {"code": 0, "data": [{"id": "k-1", "status": "succeeded",
+                                                  "outputs": [{"type": "video", "url": url}]}]}
+
+        def k_bajar(req):
+            if req.full_url == url:
+                return 200, b"MP4"
+        falso = Falso([k_post, k_get, k_bajar] + seedance_ok(consultas_en_curso=0))
+        codigo, out = self.ejecutar(h, falso)
+        self.assertEqual(codigo, 0, out)
+        self.assertIn("P01-03", out.split("kling-mcp")[1])
+        filas = self.registro()
+        self.assertEqual([(r["plano"], r["proveedor"]) for r in filas],
+                         [("P01-01", "seedance"), ("P01-02", "kling-api")])
 
 
 if __name__ == "__main__":
